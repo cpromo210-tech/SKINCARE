@@ -80,7 +80,7 @@ svg{display:block;flex:none}
 /* steps */
 .li{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);width:100%;text-align:left;align-items:flex-start}
 .pg2{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}.pg2 .tr{flex:1;margin:0}
-.li:first-of-type{border:0}.li:last-of-type{padding-bottom:2px}
+.pg2+.li{border:0}.li:last-of-type{padding-bottom:2px}
 .dot{width:26px;height:26px;border-radius:50%;border:1.5px solid #3A3835;flex:none;display:flex;align-items:center;justify-content:center;color:transparent;transition:background .18s,border-color .18s,transform .18s}
 .li.done .dot{background:var(--sand);border-color:var(--sand);color:var(--ink);transform:scale(1.04)}
 .li.off .dot{border-style:dashed;border-color:#2E2C29}
@@ -168,9 +168,34 @@ svg{display:block;flex:none}
 .tb button.on{background:var(--txt);color:var(--ink);padding:0 16px}
 .tb button.on span{display:inline}
 
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--txt);color:var(--ink);font-size:14px;font-weight:600;padding:12px 20px;border-radius:24px;z-index:60;transition:opacity .2s,transform .2s;max-width:86vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--txt);color:var(--ink);font-size:14px;font-weight:600;padding:12px 20px;border-radius:24px;z-index:80;transition:opacity .2s,transform .2s;max-width:86vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .toast.bad{background:var(--bad);color:#fff}
+/* overlays: setup, product sheet, order */
+.ov{display:none;position:fixed;inset:0;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:70;padding:env(safe-area-inset-top) 0 calc(40px + env(safe-area-inset-bottom))}
+.ov.on{display:block}
+body.lock{overflow:hidden}
+.foot{display:grid;gap:10px;margin:18px 14px 10px}
+.btn.ghost{background:var(--card2);color:var(--txt)}
+.btn.danger{color:var(--bad)}
+.tools{display:flex;gap:8px;padding:0 14px 12px}
+.fl{display:block;font-size:13px;color:var(--mid);margin:14px 0 6px}
+input:not([type=file]),select,textarea{width:100%;font:inherit;font-size:16px;background:var(--card2);border:1px solid var(--line2);border-radius:14px;color:var(--txt);padding:12px 14px;-webkit-appearance:none;appearance:none}
+textarea{resize:vertical;line-height:1.45}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+input[type=time]{min-height:48px}
+.dys{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dys button{height:42px;border-radius:13px;background:var(--card2);font-size:14px;font-weight:600;color:var(--mid)}
+.dys button.on{background:var(--txt);color:var(--ink)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pills button{height:40px;padding:0 15px;border-radius:20px;background:var(--card2);border:1px solid var(--line2);font-size:14px;font-weight:500;color:var(--mid)}
+.pills button.on{background:var(--txt);border-color:var(--txt);color:var(--ink);font-weight:600}
+.seg.in{background:var(--bg);padding:3px;border-radius:20px}.seg.in button{height:38px;border-radius:17px;font-size:14px}
+.seg.in button.on{background:var(--card2);color:var(--txt);box-shadow:inset 0 0 0 1px var(--line2)}
+.li .kp{margin-top:10px}.kp.out{padding:0 0 12px 40px;margin-top:-4px}
+div.li.off .tx{color:var(--warn)}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
+.toast button{font-weight:600;text-decoration:underline;text-underline-offset:3px;color:inherit}
 input[type=file]{display:none}
 :focus-visible{outline:2px solid var(--sand);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -188,16 +213,18 @@ input[type=file]{display:none}
 <nav class="tb" id="tb" aria-label="Sections"></nav>
 <input type="file" id="pf" accept="image/*">
 <input type="file" id="impf" accept="application/json,.json">
+<div class="ov" id="ov"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* Skincare v4. Same schedule engine and same saved data (skinv2) as before. New interface. */
-const IC={"left": "<path d=\"m15 18-6-6 6-6\" />", "right": "<path d=\"m9 18 6-6-6-6\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "down": "<path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" />", "up": "<path d=\"M12 3v12\" /> <path d=\"m17 8-5-5-5 5\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "cal": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />", "pulse": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "box": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /> <path d=\"M12 22V12\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <path d=\"m7.5 4.27 9 5.15\" />", "cam": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "book": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\" />"};
+/* Skincare v5. No routine ships in the code. Each phone builds its own, saved under skinv2 with the rest of its data. */
+const IC={"left": "<path d=\"m15 18-6-6 6-6\" />", "right": "<path d=\"m9 18 6-6-6-6\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "down": "<path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" />", "up": "<path d=\"M12 3v12\" /> <path d=\"m17 8-5-5-5 5\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "cal": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />", "pulse": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "box": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /> <path d=\"M12 22V12\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <path d=\"m7.5 4.27 9 5.15\" />", "cam": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "book": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\" />", "chevup": "<path d=\"m18 15-6-6-6 6\" />", "chevdown": "<path d=\"m6 9 6 6 6-6\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />"};
 const ico=(n,s,w)=>'<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
 const V='skinv2';
-const BROW_START='2026-06-01';
 const load=(k,d)=>{try{const r=localStorage.getItem(V+'_'+k);return r?JSON.parse(r):d;}catch(e){return d;}};
 const save=(k,v)=>{try{localStorage.setItem(V+'_'+k,JSON.stringify(v));return true;}catch(e){return false;}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
 
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -205,122 +232,140 @@ const mkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
 const TODAY=new Date(), TKEY=key(TODAY), DOW=TODAY.getDay();
 const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const ALL=[0,1,2,3,4,5,6];
 
-/* ── PRODUCT CATALOG ──
-   id, name, brand, slot(am/pm/both/weekly), state(own/want/out),
-   life = days per unit, korean, opened, buy = where, why = one line
+/* ── ROUTINE ──
+   Nothing about any one person ships in this file. The routine lives in skinv2_routine:
+   {v:1, products:[{id,n,b,kind,days:{am:[0..6],pm:[0..6]},life,lead,why,buy,rx,area,tag,start,sw,notes:{am,pm}}],
+    order:{am:[ids],pm:[ids]}, legacy:{am:[7 id lists],pm:[...]} (optional, maps old step numbers to ids)}
 */
-const CATALOG=[
-  // AM
-  {id:'rice',   n:'Rice Water Rinse',        b:'DIY',                          slot:'am', pos:1,  life:0,   kr:false, why:'Gentle enough to skip a full AM cleanser. Brightens without stripping.', buy:''},
-  {id:'toner',  n:'Toner',                   b:'Tirtir',                       slot:'both',pos:2, life:90,  kr:true,  why:'Pat on damp skin. Preps skin to absorb serums.', buy:'YesStyle'},
-  {id:'vitc',   n:'Vitamin C Serum',         b:'Medicube',                     slot:'am', pos:3,  life:60,  kr:true,  why:'AM only. Antioxidant defense that pairs directly with your SPF.', buy:'YesStyle'},
-  {id:'ha',     n:'Hyaluronic Acid Serum',   b:'Isntree',                      slot:'am', pos:4,  life:90,  kr:true,  why:'Onto still-damp skin, right after Vit C. Seals water in before it evaporates.', buy:'YesStyle'},
-  {id:'rejuran',n:'Rejuran Turnover Ampoule',b:'Rejuran, 2 to 3× per week',      slot:'am', pos:5,  life:60,  kr:true,  why:'PN salmon DNA. Goes after HA, before moisturizer. Pick AM or PM and stay consistent, AM is the simpler slot since tret owns your nights.', buy:'YesStyle / Olive Young'},
-  {id:'eye',    n:'Eye Cream',               b:'Vegan Collagen Eye C + Ginzing',slot:'both',pos:6,life:90,  kr:false, why:'Pat with the ring finger around the orbital bone. Goes before barrier cream. Covers the zone you deliberately keep tret away from.', buy:'Amazon / Origins'},
-  {id:'barrier',n:'Barrier Cream',           b:'Astura',                       slot:'both',pos:7, life:75,  kr:false, why:'Locks everything in. Heavier than SPF so it always goes under it.', buy:'Amazon'},
-  {id:'spf',    n:'SPF, final step',        b:'DRMTLGY Tinted SPF 46',        slot:'am', pos:8,  life:60,  kr:false, why:'Nothing goes over SPF. Reapply every 2 hrs outdoors.', buy:'Amazon'},
-  {id:'minoxam',n:'Minoxidil',               b:'Brows, dose 1 of 2',          slot:'am', pos:9,  life:30,  kr:false, why:'Light, targeted, brow area only. Consistency beats volume, a small dose daily beats a big dose sometimes.', buy:'Amazon', brow:true},
-  // PM
-  {id:'balm',   n:'Oil Cleanse',             b:'Tirtir Cleansing Balm',        slot:'pm', pos:1,  life:90,  kr:true,  why:'Dry face. Massage to dissolve SPF and sebum. Emulsify with water, rinse.', buy:'YesStyle'},
-  {id:'cleanse',n:'Water Cleanser',          b:'Naturium Niacinamide',         slot:'pm', pos:2,  life:90,  kr:false, why:'Second cleanse after the balm. Clears residue without stripping.', buy:'Target / Amazon'},
-  {id:'pads',   n:'Exfoliating Pads',        b:'Medicube, 2 to 3× per week',     slot:'pm', pos:3,  life:70,  kr:true,  why:'Off on any night with actives. Dermatica already carries three.', buy:'YesStyle'},
-  {id:'snail',  n:'Snail Mucin Essence',     b:'Dual Essence',                 slot:'pm', pos:5,  life:75,  kr:true,  why:'Lightweight buffer before the heavy serums. Cushions irritation on Dermatica nights.', buy:'Amazon ~$20'},
-  {id:'anr',    n:'Advanced Repair Serum',   b:'Estée Lauder ANR',             slot:'pm', pos:6,  life:120, kr:false, why:'Treatment base before tret. A few drops, pat in, let it absorb 1 to 2 min.', buy:'Sephora / Ulta'},
-  {id:'tret',   n:'Dermatica tretinoin',   b:'Tret + Azelaic + Tranexamic',  slot:'pm', pos:7,  life:60,  kr:false, why:'Pea-size. All three actives in one step. Wait 10 to 15 min before moisturizer. Keep it off the orbital bone.', buy:'Dermatica Rx', rx:true},
-  {id:'stamp',  n:'Derma Stamp 0.5mm',       b:'Brows, Sunday only',          slot:'pm', pos:7,  life:180, kr:false, why:'Disinfect with 70% iso, let it dry fully. Brow area only. Never on a tret night.', buy:'Amazon', brow:true},
-  {id:'minoxpm',n:'Minoxidil',               b:'Brows, dose 2 of 2',          slot:'pm', pos:10, life:30,  kr:false, why:'Light, targeted. Keep it away from the rest of the face.', buy:'Amazon', brow:true},
-  // WEEKLY MASKS, Biodance rainbow
-  {id:'bio_white', n:'Bio-Collagen Mask',      b:'Biodance, White, original', slot:'weekly', pos:1, life:60, kr:true, why:'The viral one. Ultra-low molecular collagen + Galactomyces. Hydration, pore tightening, elasticity. Wear 3 to 4 hrs or overnight, it turns clear when it is done.', buy:'Amazon / Costco 24pk', mask:'#e8e0d4'},
-  {id:'bio_yellow',n:'Radiant Vita Niacinamide',b:'Biodance, Yellow',          slot:'weekly', pos:2, life:60, kr:true, why:'Niacinamide + glutathione. Fades dark spots and dullness. This is the one that stacks with your tranexamic acid on pigment.', buy:'Amazon / Sephora', mask:'#e0b96a'},
-  {id:'bio_purple',n:'Rejuvenating Caviar PDRN',b:'Biodance, Purple',          slot:'weekly', pos:3, life:60, kr:true, why:'Salmon PDRN + caviar. Regeneration and barrier repair. The best pick for the night after a tret flare.', buy:'Amazon / Sephora', mask:'#9b7bb8'},
-  {id:'bio_green', n:'Hydro Cera-nol',          b:'Biodance, Green',           slot:'weekly', pos:4, life:60, kr:true, why:'Ceramides + D-panthenol. Soothes and repairs irritated or sun-stressed skin. Your barrier-rescue mask.', buy:'Amazon', mask:'#7d9a72'},
-  {id:'bio_blue',  n:'Refreshing Sea Kelp',     b:'Biodance, Blue',            slot:'weekly', pos:5, life:60, kr:true, why:'Balances sebum without stripping. For oily weeks, least relevant to you unless you are breaking out.', buy:'Amazon', mask:'#7b8fc4'},
-];
+const KINDS=[['cleanser','Cleanser'],['toner','Toner'],['serum','Serum'],['eye','Eye cream'],['moisturizer','Moisturizer'],['spf','Sunscreen'],['vitc','Vitamin C'],['retinoid','Retinoid'],['exfoliant','Exfoliant, AHA or BHA'],['bpo','Benzoyl peroxide'],['needling','Microneedling'],['minoxidil','Minoxidil'],['mask','Mask'],['other','Other']];
+const KN=Object.fromEntries(KINDS);
+const RANK={cleanser:1,toner:2,exfoliant:3,bpo:3,vitc:4,serum:5,other:5,retinoid:6,needling:6,eye:7,moisturizer:8,spf:9,minoxidil:10,mask:0};
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function cleanRoutine(r){
+  if(!r||!Array.isArray(r.products))return null;
+  const days=a=>Array.isArray(a)?[...new Set(a.map(Number).filter(x=>x>=0&&x<=6))].sort():undefined;
+  const products=r.products.filter(p=>p&&typeof p.id==='string'&&p.id&&typeof p.n==='string').map(p=>{
+    const o={id:p.id,n:p.n.slice(0,80),b:String(p.b||'').slice(0,120),kind:KN[p.kind]?p.kind:'other',days:{},life:Math.max(0,+p.life||0),lead:Math.max(0,+p.lead||7),why:String(p.why||'').slice(0,400),buy:String(p.buy||'').slice(0,80)};
+    if(p.days){const a=days(p.days.am),b=days(p.days.pm);if(a)o.days.am=a;if(b)o.days.pm=b;}
+    if(p.rx)o.rx=true;if(p.area)o.area=String(p.area).slice(0,30);if(p.tag)o.tag=String(p.tag).slice(0,8);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(p.start||''))o.start=p.start;if(/^#[0-9a-f]{3,8}$/i.test(p.sw||''))o.sw=p.sw;
+    if(p.notes)o.notes={am:String(p.notes.am||'').slice(0,400),pm:String(p.notes.pm||'').slice(0,400)};
+    return o;});
+  const ids=new Set(products.map(p=>p.id)),ord=a=>(Array.isArray(a)?a:[]).filter(id=>ids.has(id));
+  const out={v:1,products,order:{am:ord(r.order&&r.order.am),pm:ord(r.order&&r.order.pm)}};
+  products.forEach(p=>['am','pm'].forEach(per=>{if(p.days[per]&&!out.order[per].includes(p.id))out.order[per].push(p.id);}));
+  if(r.legacy&&Array.isArray(r.legacy.am)&&Array.isArray(r.legacy.pm))out.legacy={am:r.legacy.am,pm:r.legacy.pm};
+  return out;
+}
 
 /* ── STATE ── */
+let R=cleanRoutine(load('routine',null));
+let PROFILE=load('profile',null);
 let S={
   done:load('done',{}),
   skin:load('skin',{}),
   photos:load('photos',{}),
-  prod:load('prod',null),
-  mask:load('mask',{}),   // {'2026-07-13':'bio_purple'}
+  prod:load('prod',null)||{},
+  mask:load('mask',{}),
+  ovr:load('ovr',{}),   // {'2026-12-13':{pm:['ret']}} steps the user chose to use despite a skip
 };
-if(!S.prod){
-  // seed from what the original file said you OWN
-  const owned=['rice','toner','vitc','ha','barrier','spf','balm','cleanse','pads','snail','tret','minoxam','minoxpm','stamp'];
-  S.prod={};
-  CATALOG.forEach(p=>{ S.prod[p.id]={state: owned.includes(p.id)?'own':'want', opened:null}; });
-  save('prod',S.prod);
+const PR=()=>R?R.products:[];
+const P=id=>PR().find(x=>x.id===id);
+function ensureProd(){let ch=false;PR().forEach(p=>{if(!S.prod[p.id]){S.prod[p.id]={state:'own',opened:null};ch=true;}});if(ch)persist('prod',S.prod);}
+// Old versions saved done steps as positions in the list (numbers). Turn them into product ids using the routine's legacy map.
+function migrateDone(){
+  if(!R||!R.legacy)return;let ch=false;
+  Object.keys(S.done).forEach(k=>{const d=S.done[k];if(!d)return;const dw=new Date(k+'T00:00:00').getDay();
+    ['am','pm'].forEach(p=>{const a=d[p];if(!Array.isArray(a)||!a.some(x=>typeof x==='number'))return;
+      const map=R.legacy[p][dw]||[];d[p]=[...new Set(a.map(x=>typeof x==='number'?map[x]:x).filter(x=>typeof x==='string'))];ch=true;});});
+  if(ch)persist('done',S.done);
 }
-// migrate: any new catalog item defaults to want
-CATALOG.forEach(p=>{ if(!S.prod[p.id]) S.prod[p.id]={state:'want',opened:null}; });
-
-const P=id=>CATALOG.find(x=>x.id===id);
-const st=id=>S.prod[id].state;
+const st=id=>(S.prod[id]||{}).state||'own';
 const has=id=>st(id)==='own';
 const daysLeft=id=>{
   const p=P(id), s=S.prod[id];
-  if(!s.opened||!p.life) return null;
+  if(!p||!s||!s.opened||!p.life) return null;
   const used=Math.floor((TODAY-new Date(s.opened+'T00:00:00'))/86400000);
   return p.life-used;
 };
-const reorderAt=id=>P(id).kr?14:7;
+const reorderAt=id=>{const p=P(id);return p&&p.lead?p.lead:7;};
 const isLow=id=>{const d=daysLeft(id); return d!==null&&d<=reorderAt(id);};
 
 /* ── SCHEDULE ── */
-const nightType=d=>d===0?'stamp':(d===2||d===5)?'tret':'plain';
-const minoxPaused=d=>({am:d===1, pm:d===0});
-const padsOK=d=>nightType(d)==='plain';
-const browWeek=()=>Math.max(1,Math.floor(Math.floor((TODAY-new Date(BROW_START+'T00:00:00'))/86400000)/7)+1);
-
-function buildAM(d){
-  const mp=minoxPaused(d), out=[];
-  const add=(id,over)=>{const p=P(id);out.push({...p,...over,st:st(id)});};
-  add('rice'); add('toner'); add('vitc'); add('ha');
-  add('rejuran',{note:'Use it 2 to 3× a week. Today is a fine day for it.'});
-  add('eye'); add('barrier'); add('spf');
-  if(mp.am) add('minoxam',{off:true,n:'Minoxidil, paused',note:'Skip this morning. You stamped last night and the skin barrier is still open, minox will sting and irritate. Resume tonight.'});
-  else add('minoxam');
-  return out;
+const uses=(p,per,d)=>!!(p.days&&p.days[per]&&p.days[per].includes(d));
+function nightType(d){const pm=PR().filter(p=>uses(p,'pm',d));return pm.some(p=>p.kind==='needling')?'needle':pm.some(p=>p.kind==='retinoid')?'retinoid':'quiet';}
+function nightProduct(d){const t=nightType(d);if(t==='quiet')return null;return PR().find(p=>uses(p,'pm',d)&&p.kind===(t==='needle'?'needling':'retinoid'));}
+function dayLabel(d){const p=nightProduct(d);if(!p)return '';return p.tag||(p.kind==='needling'?'Needle':'Retinoid');}
+// The app skips a step when it clashes with something else that night, and says why in one plain line.
+function skipWhy(p,per,d){
+  const t=nightType(d);
+  if(per==='pm'&&t==='needle'){
+    if(p.kind==='retinoid')return 'Not tonight. You are microneedling, so the retinoid waits for another night.';
+    if(p.kind==='exfoliant'||p.kind==='bpo')return 'Not tonight. You are microneedling, so acids stay off.';
+    if(p.kind==='minoxidil')return 'Paused tonight because you are microneedling. Back tomorrow night.';
+  }
+  if(per==='am'&&p.kind==='minoxidil'&&nightType((d+6)%7)==='needle')return 'Skip this morning. You microneedled last night. Back tonight.';
+  if(per==='pm'&&t==='retinoid'&&(p.kind==='exfoliant'||p.kind==='bpo'))return 'Not tonight. It is a retinoid night, so this one waits.';
+  return '';
 }
-function buildPM(d){
-  const t=nightType(d), mp=minoxPaused(d), out=[];
-  const add=(id,over)=>{const p=P(id);out.push({...p,...over,st:st(id)});};
-  add('balm'); add('cleanse');
-  if(padsOK(d)) add('pads',{note:'Allowed tonight, no actives scheduled. Cap it at 3× a week.'});
-  else add('pads',{off:true,n:'Exfoliating Pads, skip',cau:true,note:t==='tret'?'Not tonight. Dermatica already has three actives. An exfoliant on top is over-processing, and the flake you get is barrier damage, not turnover.':'Not tonight. You are stamping. Open skin plus acids is chemical-burn territory.'});
-  add('toner',{note:'Rebalances pH after cleansing. Preps for what comes next.'});
-  add('snail');
-  add('anr');
-  if(t==='tret') add('tret');
-  if(t==='stamp') add('stamp');
-  add('eye',{note:'After the actives have absorbed. This covers the orbital zone you keep tret away from.'});
-  add('barrier',{note:t==='plain'?'Final step, every night.':'Critical tonight. Ceramide barrier creams measurably cut irritation from actives.'});
-  if(mp.pm) add('minoxpm',{off:true,n:'Minoxidil, paused',note:'Skip tonight. You just stamped. Resume Monday night.'});
-  else add('minoxpm');
-  return out;
+// k (a date key) is optional. With it, a step the user chose to keep that day stays on.
+function build(per,d,k){
+  if(!R)return[];
+  const kept=(k&&S.ovr[k]&&S.ovr[k][per])||[];
+  return (R.order[per]||[]).map(P).filter(p=>p&&uses(p,per,d)).map(p=>{const why=skipWhy(p,per,d);
+    if(why&&kept.includes(p.id))return {...p,st:st(p.id),note:'Your call today. The app would normally skip this one.',off:false,cau:true,kept:true,skip:why};
+    return {...p,st:st(p.id),note:why||(p.notes&&p.notes[per])||'',off:!!why,cau:!!why,skip:why};});
+}
+function keepStep(k,per,id){
+  if(!S.ovr[k])S.ovr[k]={};const a=S.ovr[k][per]=S.ovr[k][per]||[],i=a.indexOf(id);
+  if(i>-1){a.splice(i,1);const dn=getDone(k,per),j=dn.indexOf(id);if(j>-1){dn.splice(j,1);persist('done',S.done);}}else a.push(id);
+  persist('ovr',S.ovr);renderAll();toast(i>-1?'Skipped again':'Kept for today');
+}
+const buildAM=d=>build('am',d), buildPM=d=>build('pm',d);
+
+/* Warnings about the plan itself. Warnings only: the user stays in charge. */
+function clashes(list){
+  const W=[],pairs={},add=(k,txt,d)=>{(pairs[k]=pairs[k]||{txt,days:[]}).days.push(DN[d]);};
+  ALL.forEach(d=>{
+    const pm=list.filter(p=>uses(p,'pm',d)),of=k=>pm.filter(p=>p.kind===k);
+    const ret=of('retinoid'),nd=of('needling'),ex=of('exfoliant').concat(of('bpo'));
+    nd.forEach(n=>ret.forEach(r=>add('nr'+n.id+r.id,'<b>'+esc(r.n)+'</b> and <b>'+esc(n.n)+'</b> are set for the same night. The app skips the retinoid when you microneedle.',d)));
+    ret.forEach(r=>ex.forEach(e=>add('re'+r.id+e.id,'<b>'+esc(r.n)+'</b> and <b>'+esc(e.n)+'</b> are set for the same night. The app skips '+esc(e.n)+' on retinoid nights.',d)));
+    nd.forEach(n=>ex.forEach(e=>add('ne'+n.id+e.id,'<b>'+esc(n.n)+'</b> and <b>'+esc(e.n)+'</b> are set for the same night. The app skips '+esc(e.n)+' when you microneedle.',d)));
+    if(ret.length>1)add('rr','Two retinoids are set for the same night: <b>'+ret.map(r=>esc(r.n)).join(' and ')+'</b>.',d);
+  });
+  Object.values(pairs).forEach(x=>W.push(x.txt+' '+(x.days.length===7?'Every night.':x.days.join(', ')+'.')));
+  list.filter(p=>p.kind==='vitc'&&p.days&&p.days.pm&&p.days.pm.length).forEach(p=>W.push('<b>'+esc(p.n)+'</b> is set for evenings. Vitamin C is usually a morning step.'));
+  list.filter(p=>p.kind==='spf'&&p.days&&p.days.pm&&p.days.pm.length).forEach(p=>W.push('<b>'+esc(p.n)+'</b> is set for evenings. Sunscreen is a morning step.'));
+  return W;
 }
 
 /* ── helpers ── */
-const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const M3=i=>MN[i].slice(0,3);
-function toast(m,bad){const t=document.getElementById('toast');t.textContent=m;t.className='toast show'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='toast',bad?3600:1700);}
+function toast(m,bad,undo){const t=$('toast');t.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button data-a="undo">Undo</button>':'');toast.u=undo||null;
+  t.className='toast show'+(bad?' bad':'')+(undo?' act':'');clearTimeout(toast.t);toast.t=setTimeout(()=>{t.className='toast';toast.u=null;},undo?5000:bad?3600:1700);}
 const getDone=(k,p)=>(S.done[k]&&S.done[k][p])||[];
-function activeCount(steps){return steps.filter(s=>!s.off&&s.st==='own').length;}
+const live=s=>!s.off&&s.st==='own';
+function activeCount(steps){return steps.filter(live).length;}
 function persist(k,v){if(save(k,v))return true;toast('Not saved. Storage is full or blocked.',1);return false;}
-function tog(k,p,i){
+function saveR(){persist('routine',R);ensureProd();}
+function tog(k,p,id){
   if(!S.done[k])S.done[k]={am:[],pm:[]};
   if(!S.done[k][p])S.done[k][p]=[];
-  const a=S.done[k][p],x=a.indexOf(i);
-  if(x>-1)a.splice(x,1);else a.push(i);
+  const a=S.done[k][p],x=a.indexOf(id);
+  if(x>-1)a.splice(x,1);else a.push(id);
   persist('done',S.done);renderAll();
 }
 function dayScore(k){
   const d=S.done[k];if(!d)return null;
-  const dw=new Date(k+'T00:00:00').getDay();
-  const need=activeCount(buildAM(dw))+activeCount(buildPM(dw));
-  const got=(d.am||[]).length+(d.pm||[]).length;
+  const dw=new Date(k+'T00:00:00').getDay(),am=build('am',dw,k),pm=build('pm',dw,k);
+  const need=activeCount(am)+activeCount(pm);
+  const cnt=(ids,steps)=>(ids||[]).filter(id=>steps.some(s=>s.id===id&&live(s))).length;
+  const got=cnt(d.am,am)+cnt(d.pm,pm);
   if(got===0)return null;
   if(got>=need)return 'full';
   if(got>=need*0.5)return 'part';
@@ -345,13 +390,13 @@ function shiftWeek(n){
 function pickDay(i){const d=new Date(weekStart());d.setDate(d.getDate()+i);if(d>TODAY)return;selDate=d;renderAll();}
 
 function renderWeek(){
-  const ws=weekStart(),sd=selDate,sk=key(sd),sdow=sd.getDay(),t=nightType(sdow),isToday=sk===TKEY;
-  const steps=view==='am'?buildAM(sdow):buildPM(sdow);
+  const ws=weekStart(),sd=selDate,sk=key(sd),sdow=sd.getDay(),t=nightType(sdow),np=nightProduct(sdow),isToday=sk===TKEY;
+  const steps=build(view,sdow,sk);
   const done=getDone(sk,view),act=activeCount(steps);
-  const dc=done.filter(i=>steps[i]&&!steps[i].off&&steps[i].st==='own').length;
+  const dc=done.filter(id=>steps.some(s=>s.id===id&&live(s))).length;
   const pct=act?Math.round(dc/act*100):0;
-  const title=view==='am'?'Morning routine.':t==='tret'?'Tretinoin night.':t==='stamp'?'Stamp night.':'Quiet night.';
-  const sub=!act?'Nothing on the shelf for this one yet.':dc>=act?'All '+act+' steps done.':dc===0?act+' steps to go.':dc+' of '+act+' steps done.';
+  const title=view==='am'?'Morning routine.':t==='quiet'?'Quiet night.':esc(dayLabel(sdow))+' night.';
+  const sub=!steps.length?'Nothing set for this one yet.':!act?'Nothing on the shelf for this one yet.':dc>=act?'All '+act+' steps done.':dc===0?act+' steps to go.':dc+' of '+act+' steps done.';
   let h='';
 
   h+='<div class="hd"><div class="dt"><span>'+DN[sdow]+', '+sd.getDate()+' '+MN[sd.getMonth()]+'</span>'+(isToday&&wkOffset===0?'':'<button class="link" data-a="today">Back to today</button>')+'</div>';
@@ -363,66 +408,76 @@ function renderWeek(){
   h+='<button class="rnd" data-a="wk" data-n="1" aria-label="Next week"'+(wkOffset===0?' disabled':'')+'>'+ico('right',18,2)+'</button></div><div class="days">';
   for(let i=0;i<7;i++){
     const d=new Date(ws);d.setDate(ws.getDate()+i);
-    const k=key(d),nt=nightType(i),fut=d>TODAY,sc=dayScore(k);
+    const k=key(d),fut=d>TODAY,sc=dayScore(k);
     h+='<button class="day'+(k===sk?' sel':'')+(k===TKEY?' now':'')+(fut?' fut':'')+'" data-a="day" data-i="'+i+'"'+(fut?' disabled':'')+' aria-label="'+DN[i]+' '+d.getDate()+'">';
     if(sc==='full'||sc==='part')h+='<i class="p '+sc+'"></i>';
-    h+='<div class="w">'+WD[i]+'</div><div class="n">'+d.getDate()+'</div><div class="x">'+(nt==='tret'?'Tret':nt==='stamp'?'Stamp':'')+'</div></button>';
+    h+='<div class="w">'+WD[i]+'</div><div class="n">'+d.getDate()+'</div><div class="x">'+esc(dayLabel(i))+'</div></button>';
   }
   h+='</div></div>';
 
   /* notices */
   const F=[];
-  if(view==='pm'&&t==='tret')F.push(['sand','<b>Dermatica tonight.</b> Three actives in one step. Pads stay in the drawer. Wait 10 to 15 minutes before barrier cream.']);
-  if(view==='pm'&&t==='stamp')F.push(['warn','<b>Stamp night.</b> Disinfect with 70% iso and let it dry. No tret, no pads, no minoxidil until Monday night.']);
-  if(view==='am'&&sdow===1)F.push(['warn','<b>Minoxidil is off this morning.</b> 24 hour window after Sunday\'s stamp. Resume tonight.']);
-  CATALOG.filter(p=>has(p.id)&&isLow(p.id)).forEach(p=>{const d=daysLeft(p.id);
-    F.push([d<=0?'bad':'warn','<b>'+p.n+'</b> '+(d<=0?'is empty.':'has about '+d+' days left.')+' '+(p.kr?'Korean, two week lead. Order today.':'Reorder soon.')]);});
+  if(steps.some(s=>s.kept))F.push(['warn','<b>You kept a step the app would skip.</b> If your dermatologist told you to use them together, follow them.']);
+  if(view==='pm'&&t==='retinoid')F.push(['sand','<b>'+esc(np.n)+' tonight.</b> Exfoliants stay off tonight.']);
+  if(view==='pm'&&t==='needle')F.push(['warn','<b>Microneedling tonight.</b> Clean the tool and let it dry. Retinoids, exfoliants and minoxidil are off tonight.']);
+  if(view==='am'&&nightType((sdow+6)%7)==='needle'&&steps.some(s=>s.kind==='minoxidil'))F.push(['warn','<b>Minoxidil is off this morning.</b> The morning after microneedling. Back tonight.']);
+  if(steps.some(s=>s.rx&&!s.off))F.push(['info','<b>Prescription step.</b> Follow your dermatologist\'s directions for how much and how often.']);
+  PR().filter(p=>has(p.id)&&isLow(p.id)).forEach(p=>{const d=daysLeft(p.id);
+    F.push([d<=0?'bad':'warn','<b>'+esc(p.n)+'</b> '+(d<=0?'is empty.':'has about '+d+' days left.')+' '+(p.lead>=14?'Long shipping time. Order today.':'Reorder soon.')]);});
   const outs=steps.filter(s=>s.st==='out');
-  if(outs.length)F.push(['bad','<b>Out of '+outs.map(s=>s.n).join(', ')+'.</b> Greyed below until you restock.']);
+  if(outs.length)F.push(['bad','<b>Out of '+outs.map(s=>esc(s.n)).join(', ')+'.</b> Greyed below until you restock.']);
   const missing=steps.filter(s=>s.st==='want'&&!s.off);
   if(missing.length)F.push(['info','<b>'+missing.length+' step'+(missing.length>1?'s':'')+' you don\'t own yet.</b> Greyed below. Turn them on in Shelf when they arrive.']);
-  if(isToday)F.push(['info','<b>Brow protocol, week '+browWeek()+'.</b> Started June 1. Checkpoints at months 1, 3 and 6.']);
+  if(isToday)PR().filter(p=>p.start&&(uses(p,'am',sdow)||uses(p,'pm',sdow))).forEach(p=>{const s=new Date(p.start+'T00:00:00');if(s>TODAY)return;
+    const wk=Math.floor(Math.floor((TODAY-s)/86400000)/7)+1;F.push(['info','<b>'+esc(p.n)+', week '+wk+'.</b> Started '+MN[s.getMonth()]+' '+s.getDate()+'.']);});
   h+='<div class="seg" role="tablist"><button data-a="view" data-v="am" class="'+(view==='am'?'on':'')+'">'+ico('sun',18)+'Morning</button><button data-a="view" data-v="pm" class="'+(view==='pm'?'on':'')+'">'+ico('moon',18)+'Evening</button></div>';
 
   h+='<div class="cd"><div class="pg2"><span class="k num" id="pgt">'+dc+' of '+act+'</span><div class="tr"><b style="width:'+pct+'%"></b></div><span class="k num">'+pct+'%</span></div>';
-  steps.forEach((s,i)=>{
-    const ghost=s.st==='want',outv=s.st==='out',dis=s.off||ghost||outv,isd=done.includes(i)&&!dis;
-    h+='<button class="li'+(isd?' done':'')+(dis?' off':'')+'"'+(dis?' disabled':' data-a="tog" data-k="'+sk+'" data-p="'+view+'" data-i="'+i+'" aria-pressed="'+isd+'"')+'>';
-    h+='<span class="dot">'+ico('check',14,3)+'</span><span class="b"><div class="nm">'+s.n+'</div><div class="br">'+s.b+'</div>';
-    h+='<div class="tx'+(s.cau?' cau':'')+'">'+(s.note||s.why)+'</div>';
+  if(!steps.length)h+='<div class="empty">'+(PR().length?'Nothing is set for this '+(view==='am'?'morning':'evening')+'.':'Your routine is empty.')+'</div><div class="acts" style="justify-content:center"><button class="btn2" data-a="add">'+ico('plus',16,2)+'Add a product</button></div>';
+  steps.forEach(s=>{
+    const ghost=s.st==='want',outv=s.st==='out',dis=s.off||ghost||outv,isd=done.includes(s.id)&&!dis;
+    const tag=dis?'div':'button';
+    h+='<'+tag+' class="li'+(isd?' done':'')+(dis?' off':'')+'"'+(dis?'':' data-a="tog" data-k="'+sk+'" data-p="'+view+'" data-id="'+esc(s.id)+'" aria-pressed="'+isd+'"')+'>';
+    h+='<span class="dot">'+ico('check',14,3)+'</span><span class="b"><div class="nm">'+esc(s.n)+'</div>'+(s.b?'<div class="br">'+esc(s.b)+'</div>':'');
+    if(s.note||s.why)h+='<div class="tx'+(s.cau?' cau':'')+'">'+esc(s.note||s.why)+'</div>';
     const tg=[];
+    if(s.off)tg.push('<span class="chip warn">Off today</span>');
+    if(s.kept)tg.push('<span class="chip warn">Your call</span>');
     if(s.rx)tg.push('<span class="chip sand">Prescription</span>');
-    if(s.brow)tg.push('<span class="chip">Brows</span>');
+    if(s.area)tg.push('<span class="chip">'+esc(s.area)+'</span>');
     if(ghost)tg.push('<span class="chip">Not owned</span>');
     if(outv)tg.push('<span class="chip bad">Out, reorder</span>');
     if(s.st==='own'&&isLow(s.id))tg.push('<span class="chip warn">'+(daysLeft(s.id)<=0?'Empty':daysLeft(s.id)+' days left')+'</span>');
     if(tg.length&&!isd)h+='<div class="chips">'+tg.join('')+'</div>';
-    h+='</span></button>';
+    if(s.off&&!ghost&&!outv)h+='<div class="kp"><button class="btn2" data-a="keep" data-k="'+sk+'" data-p="'+view+'" data-id="'+esc(s.id)+'">Use it anyway</button></div>';
+    h+='</span></'+tag+'>';
+    if(s.kept)h+='<div class="kp out"><button class="link" data-a="keep" data-k="'+sk+'" data-p="'+view+'" data-id="'+esc(s.id)+'">Skip it after all</button></div>';
   });
   h+='</div>';
   if(F.length){h+='<div class="cd">';F.forEach(f=>h+='<div class="nt '+f[0]+'"><i></i><div>'+f[1]+'</div></div>');h+='</div>';}
 
-  if(view==='pm'&&t==='plain'){
-    const om=CATALOG.filter(p=>p.slot==='weekly'&&has(p.id));
-    h+='<div class="cd"><h2>Mask slot</h2><div class="sub">Open tonight. After toner, in place of serums. 3 to 4 hours or overnight.</div>';
-    if(!om.length)h+='<div class="empty">No masks on the shelf. All five Biodance masks are listed in Shelf with what each one does.</div>';
+  const masks=PR().filter(p=>p.kind==='mask');
+  if(view==='pm'&&t==='quiet'&&masks.length){
+    const om=masks.filter(p=>has(p.id));
+    h+='<div class="cd"><h2>Mask slot</h2><div class="sub">Open tonight, a night with no actives.</div>';
+    if(!om.length)h+='<div class="empty">No masks on the shelf. Mark one as owned in Shelf and it shows up here.</div>';
     else{h+='<div style="margin-top:8px">';om.forEach(p=>{const on=S.mask[sk]===p.id;
-      h+='<button class="opt" data-a="mask" data-k="'+sk+'" data-id="'+p.id+'" aria-pressed="'+on+'"><i class="sw" style="background:'+p.mask+'"></i><span style="flex:1"><div style="font-weight:500">'+p.n+'</div><div class="k" style="margin-top:3px;line-height:1.5">'+p.why+'</div></span><span class="'+(on?'link':'k')+'">'+(on?'Used':'Use')+'</span></button>';});h+='</div>';}
+      h+='<button class="opt" data-a="mask" data-k="'+sk+'" data-id="'+esc(p.id)+'" aria-pressed="'+on+'"><i class="sw" style="background:'+(p.sw||'var(--sand)')+'"></i><span style="flex:1"><div style="font-weight:500">'+esc(p.n)+'</div>'+(p.why?'<div class="k" style="margin-top:3px;line-height:1.5">'+esc(p.why)+'</div>':'')+'</span><span class="'+(on?'link':'k')+'">'+(on?'Used':'Use')+'</span></button>';});h+='</div>';}
     h+='</div>';
   }
   if(view==='pm'&&pct===100&&act>0)h+='<div class="cd"><h2>How does your skin feel?</h2>'+rateBlock(sk)+'</div>';
-  document.getElementById('week').innerHTML=h;
+  $('week').innerHTML=h;
 }
 
 /* ── STREAK ── */
 function renderStreak(){
   const ks=Object.keys(S.done);
   const full=ks.filter(k=>dayScore(k)==='full').length;
-  const tretN=ks.filter(k=>{const dw=new Date(k+'T00:00:00').getDay();if(dw!==2&&dw!==5)return false;
-    const i=buildPM(dw).findIndex(s=>s.id==='tret');return i>-1&&(S.done[k].pm||[]).includes(i);}).length;
+  const retN=ks.filter(k=>{const dw=new Date(k+'T00:00:00').getDay();
+    return buildPM(dw).some(s=>s.kind==='retinoid'&&!s.off&&(S.done[k].pm||[]).includes(s.id));}).length;
   const n=streakN();
   let h='<div class="hd"><div class="dt"><span>Consistency</span></div><h1>'+(n?n+' day streak.':'No streak yet.')+'<br><span>'+(n?'Keep the chain going tonight.':'Finish every step today to start one.')+'</span></h1></div>';
-  h+='<div class="three"><div class="cd"><div class="k">Streak</div><div class="big">'+n+'</div></div><div class="cd"><div class="k">Full days</div><div class="big">'+full+'</div></div><div class="cd"><div class="k">Tret nights</div><div class="big">'+tretN+'</div></div></div>';
+  h+='<div class="three"><div class="cd"><div class="k">Streak</div><div class="big">'+n+'</div></div><div class="cd"><div class="k">Full days</div><div class="big">'+full+'</div></div><div class="cd"><div class="k">Retinoid nights</div><div class="big">'+retN+'</div></div></div>';
   h+='<div class="cd"><h2>Last nine weeks</h2><div class="sub">Updates the moment you tap a step.</div><div class="heat">';
   ['S','M','T','W','T','F','S'].forEach(d=>h+='<div class="hl">'+d+'</div>');
   const s0=new Date(TODAY);s0.setDate(s0.getDate()-56-DOW);
@@ -430,8 +485,8 @@ function renderStreak(){
     h+='<div class="hc '+(fut?'fut':sc||'')+(k===TKEY?' now':'')+'">'+d.getDate()+'</div>';}
   h+='</div><div class="lg"><span><i style="background:var(--sand)"></i>Full</span><span><i style="background:rgba(220,199,163,.34)"></i>Half or more</span><span><i style="background:#262321"></i>Under half</span><span><i style="background:var(--card2)"></i>Nothing</span></div></div>';
   h+='<div class="cd note"><h2>Nothing here fills itself in</h2><p>A day only counts when you have tapped every step you own for that day. Missed logging one? Go back to it in Week and fill it in. An honest gap is more useful than a flattering one.</p></div>';
-  h+='<div class="cd note"><h2>Why the chain matters</h2><p>Tretinoin and minoxidil both run on cycles. Skipping <b>restarts</b> the clock, it does not just slow it. A skipped week costs you more than a week.</p></div>';
-  document.getElementById('streak').innerHTML=h;
+  h+='<div class="cd note"><h2>Why the chain matters</h2><p>Most routines work over weeks, not nights. A steady routine tells you more about what works than any single good night.</p></div>';
+  $('streak').innerHTML=h;
 }
 
 /* ── SKIN ── */
@@ -441,54 +496,62 @@ function rateBlock(k){const c=S.skin[k];let h='<div class="rate">';
 function renderSkin(){
   const ks=Object.keys(S.skin).sort().reverse().slice(0,30);
   const tv=[],pv=[];
-  Object.keys(S.skin).forEach(k=>{const nt=nightType(new Date(k+'T00:00:00').getDay());if(nt==='tret')tv.push(S.skin[k]);else if(nt==='plain')pv.push(S.skin[k]);});
+  Object.keys(S.skin).forEach(k=>{const nt=nightType(new Date(k+'T00:00:00').getDay());if(nt==='retinoid')tv.push(S.skin[k]);else if(nt==='quiet')pv.push(S.skin[k]);});
   const cur=S.skin[TKEY];
   let h='<div class="hd"><div class="dt"><span>Skin log</span></div><h1>'+(cur?'Logged a '+cur+' today.':'How is your skin today?')+'<br><span>1 is calm, 5 is angry.</span></h1></div>';
   h+='<div class="cd"><div class="k">'+DN[DOW]+', '+TODAY.getDate()+' '+MN[TODAY.getMonth()]+'</div>'+rateBlock(TKEY)+'</div>';
   if(tv.length>=3&&pv.length>=3){const avg=a=>(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1),gap=(avg(tv)-avg(pv)).toFixed(1);
-    h+='<div class="three" style="grid-template-columns:1fr 1fr"><div class="cd"><div class="k">Tret nights</div><div class="big">'+avg(tv)+'</div></div><div class="cd"><div class="k">Quiet nights</div><div class="big">'+avg(pv)+'</div></div></div>';
-    h+='<div class="cd note"><h2>The pattern so far</h2><p>The gap is <b>'+gap+'</b>. '+(gap>1.5?'That is too wide. The tret is running hot. Buffer with snail mucin, or drop to one night a week and rebuild.':'That is normal. The tret is working without wrecking the barrier.')+'</p></div>';}
+    h+='<div class="three" style="grid-template-columns:1fr 1fr"><div class="cd"><div class="k">Retinoid nights</div><div class="big">'+avg(tv)+'</div></div><div class="cd"><div class="k">Quiet nights</div><div class="big">'+avg(pv)+'</div></div></div>';
+    h+='<div class="cd note"><h2>The pattern so far</h2><p>The gap is <b>'+gap+'</b>. '+(gap>1.5?'Your skin rates a lot rougher on retinoid nights. That is worth raising with your dermatologist.':'Retinoid nights and quiet nights rate about the same so far.')+'</p></div>';}
   h+='<div class="cd"><h2>Recent history</h2><div class="sub">Each rating next to what you did that night.</div>';
   if(!ks.length)h+='<div class="empty">Nothing logged yet. Rate your skin after tonight and this fills in.</div>';
-  else{h+='<div style="margin-top:8px">';ks.forEach(k=>{const v=S.skin[k],dt=new Date(k+'T00:00:00'),nt=nightType(dt.getDay());
+  else{h+='<div style="margin-top:8px">';ks.forEach(k=>{const v=S.skin[k],dt=new Date(k+'T00:00:00'),lb=dayLabel(dt.getDay());
     const col=v<=2?'var(--sand)':v===3?'#C9A66B':v===4?'var(--warn)':'var(--bad)';
-    h+='<div class="row"><span class="d num">'+M3(dt.getMonth())+' '+dt.getDate()+'</span><span class="num" style="width:14px">'+v+'</span><div class="bar"><b style="width:'+v*20+'%;background:'+col+'"></b></div><span class="t">'+(nt==='tret'?'Tret':nt==='stamp'?'Stamp':S.mask[k]?'Mask':'Quiet')+'</span></div>';});h+='</div>';}
+    h+='<div class="row"><span class="d num">'+M3(dt.getMonth())+' '+dt.getDate()+'</span><span class="num" style="width:14px">'+v+'</span><div class="bar"><b style="width:'+v*20+'%;background:'+col+'"></b></div><span class="t">'+(lb?esc(lb):S.mask[k]?'Mask':'Quiet')+'</span></div>';});h+='</div>';}
   h+='</div>';
-  h+='<div class="cd note"><h2>What a 4 or 5 means</h2><p>Stinging, flaking, tightness, or a burn that outlasts 20 minutes. That is barrier damage, not the tret working. Pull the actives for 3 to 4 nights, barrier cream twice a day, then restart at half frequency. The Caviar PDRN mask is your rescue.</p></div>';
-  document.getElementById('skin').innerHTML=h;
+  h+='<div class="cd note"><h2>What a 4 or 5 means</h2><p>A rough day: stinging, flaking, tightness, or a burn that lasts. Log it here so you can see the pattern. If rough days keep coming, talk to your dermatologist.</p></div>';
+  $('skin').innerHTML=h;
 }
 
 /* ── SHELF ── */
 let filt='all';
-function setState(id,s){const cur=S.prod[id];if(cur.state===s)return;cur.state=s;if(s!=='own')cur.opened=null;
+function setState(id,s){const cur=S.prod[id];if(!cur||cur.state===s)return;cur.state=s;if(s!=='own')cur.opened=null;
   persist('prod',S.prod);renderAll();toast(P(id).n+': '+(s==='own'?'on the shelf':s==='out'?'marked as run out':'on the wishlist'));}
 function openNow(id){const c=S.prod[id];c.opened=c.opened?null:TKEY;c.state='own';persist('prod',S.prod);renderAll();toast(c.opened?'Countdown started for '+P(id).n:'Countdown cleared');}
+const inSlot=(p,per)=>!!(p.days&&p.days[per]&&p.days[per].length);
 function renderShelf(){
-  const own=CATALOG.filter(p=>has(p.id)).length,want=CATALOG.filter(p=>st(p.id)==='want').length;
-  const out=CATALOG.filter(p=>st(p.id)==='out').length,low=CATALOG.filter(p=>has(p.id)&&isLow(p.id)).length,re=low+out;
+  const L=PR();
+  const own=L.filter(p=>has(p.id)).length,want=L.filter(p=>st(p.id)==='want').length;
+  const out=L.filter(p=>st(p.id)==='out').length,low=L.filter(p=>has(p.id)&&isLow(p.id)).length,re=low+out;
   let h='<div class="hd"><div class="dt"><span>Shelf</span></div><h1>'+own+' on the shelf.<br><span>'+(re?re+' to reorder, ':'Nothing to reorder, ')+want+' on the wishlist.</span></h1></div>';
+  h+='<div class="tools"><button class="btn2" data-a="add">'+ico('plus',16,2)+'Add product</button><button class="btn2" data-a="order">Change order</button></div>';
+  const W=clashes(L);
+  if(W.length){h+='<div class="cd"><h2>Schedule check</h2><div class="sub">Heads up only. Your routine, your call.</div><div style="margin-top:10px">';W.forEach(w=>h+='<div class="nt warn"><i></i><div>'+w+'</div></div>');h+='</div></div>';}
   h+='<div class="filt">';
   [['all','All'],['own','On shelf'],['reorder','Reorder'+(re?' '+re:'')],['want','Wishlist'],['am','Morning'],['pm','Evening'],['weekly','Masks']].forEach(f=>h+='<button class="'+(filt===f[0]?'on':'')+'" data-a="filt" data-v="'+f[0]+'">'+f[1]+'</button>');
   h+='</div>';
-  const list=CATALOG.filter(p=>filt==='all'?true:filt==='own'?has(p.id):filt==='want'?st(p.id)==='want':filt==='reorder'?(st(p.id)==='out'||(has(p.id)&&isLow(p.id))):filt==='weekly'?p.slot==='weekly':(p.slot===filt||p.slot==='both'));
+  const list=L.filter(p=>filt==='all'?true:filt==='own'?has(p.id):filt==='want'?st(p.id)==='want':filt==='reorder'?(st(p.id)==='out'||(has(p.id)&&isLow(p.id))):filt==='weekly'?p.kind==='mask':inSlot(p,filt));
   const rk=x=>st(x.id)==='out'?0:(has(x.id)&&isLow(x.id))?1:has(x.id)?2:3;
   list.sort((a,b)=>rk(a)-rk(b));
-  if(!list.length)h+='<div class="cd"><div class="empty" style="padding:8px">Nothing in this view.</div></div>';
+  if(!list.length)h+='<div class="cd"><div class="empty" style="padding:8px">'+(L.length?'Nothing in this view.':'No products yet. Add the first one above.')+'</div></div>';
   list.forEach(p=>{
-    const s=S.prod[p.id],d=daysLeft(p.id);let c='stt',tx;
+    const s=S.prod[p.id]||{state:'own'},d=daysLeft(p.id);let c='stt',tx;
     if(s.state==='out'){c+=' out';tx='Ran out';}else if(s.state==='want'){c+=' un';tx='Not owned';}
     else if(d===null){c+=' un';tx=p.life?'Not opened':'On shelf';}else if(d<=0){c+=' out';tx='Empty';}
     else if(d<=reorderAt(p.id)){c+=' lo';tx=d+' days left';}else tx=d+' days left';
-    h+='<div class="cd pr"><div class="top"><div><div class="nm">'+(p.mask?'<i class="sw" style="margin:0;background:'+p.mask+'"></i>':'')+p.n+'</div><div class="k" style="margin-top:3px">'+p.b+(p.buy?', '+p.buy:'')+'</div></div><div class="'+c+' num">'+tx+'</div></div>';
+    const when=p.kind==='mask'?'Mask':[inSlot(p,'am')?'Morning':'',inSlot(p,'pm')?'Evening':''].filter(Boolean).join(' and ');
+    h+='<div class="cd pr"><div class="top"><div><div class="nm">'+(p.kind==='mask'?'<i class="sw" style="margin:0;background:'+(p.sw||'var(--sand)')+'"></i>':'')+esc(p.n)+'</div><div class="k" style="margin-top:3px">'+[esc(p.b),esc(p.buy)].filter(Boolean).join(', ')+'</div></div><div class="'+c+' num">'+tx+'</div></div>';
     if(p.life&&s.state==='own'&&d!==null){const w=Math.max(0,Math.min(100,d/p.life*100));
       h+='<div class="tr"><b style="width:'+w+'%;background:'+(d<=0?'var(--bad)':d<=reorderAt(p.id)?'var(--warn)':'var(--sand)')+'"></b></div>';}
-    h+='<div class="why">'+p.why+'</div>';
-    h+='<div class="seg">'+[['own','Own it'],['out','Ran out'],['want','Want it']].map(x=>'<button class="'+(s.state===x[0]?'on':'')+'" data-a="state" data-id="'+p.id+'" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
-    if(s.state==='own'&&p.life)h+='<div class="acts"><span class="k">'+(s.opened?'Opened '+M3(+s.opened.slice(5,7)-1)+' '+(+s.opened.slice(8)):'Tap the day you open a new one')+'</span><button class="btn2" data-a="open" data-id="'+p.id+'">'+(s.opened?'Clear date':'Opened today')+'</button></div>';
+    if(p.why)h+='<div class="why">'+esc(p.why)+'</div>';
+    h+='<div class="seg">'+[['own','Own it'],['out','Ran out'],['want','Want it']].map(x=>'<button class="'+(s.state===x[0]?'on':'')+'" data-a="state" data-id="'+esc(p.id)+'" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+    h+='<div class="acts"><span class="k">'+(s.state==='own'&&p.life?(s.opened?'Opened '+M3(+s.opened.slice(5,7)-1)+' '+(+s.opened.slice(8)):'Tap the day you open a new one'):esc(when))+'</span><span style="display:flex;gap:8px">';
+    if(s.state==='own'&&p.life)h+='<button class="btn2" data-a="open" data-id="'+esc(p.id)+'">'+(s.opened?'Clear date':'Opened today')+'</button>';
+    h+='<button class="btn2" data-a="edit" data-id="'+esc(p.id)+'">Edit</button></span></div>';
     h+='</div>';
   });
-  h+='<div class="cd note"><h2>How the countdowns work</h2><p>Tap <b>Opened today</b> the day you open a new bottle. Korean products flag 14 days out because shipping takes about two weeks. Everything else flags at 7. A gap in tretinoin or minoxidil is a restart, so never run to zero.</p></div>';
-  document.getElementById('shelf').innerHTML=h;
+  h+='<div class="cd note"><h2>How the countdowns work</h2><p>Tap <b>Opened today</b> the day you open a new bottle. Each product flags when it gets close to its reorder time. Give a longer reorder time to anything that ships from far away.</p></div>';
+  $('shelf').innerHTML=h;
 }
 
 /* ── PHOTOS ── */
@@ -505,10 +568,10 @@ function renderPhotos(){
   if(ms.length>=2){const a=ms[0],b=ms[ms.length-1];
     h+='<div class="cd"><h2>Then and now</h2><div class="sub">'+a+' against '+b+'</div><div class="pg" style="grid-template-columns:1fr 1fr">';
     [a,b].forEach(k=>{const s=(S.photos[k]||{}).front;h+='<div class="ps'+(s?' has':'')+'">'+(s?'<img src="'+s+'" alt="">':'No front shot')+'</div>';});h+='</div></div>';}
-  h+='<div class="cd note"><h2>Monthly, not weekly</h2><p>Skin turns over every 28 days. Weekly photos show noise. Monthly photos show the trend. '+cnt+' month'+(cnt===1?'':'s')+' saved on this device. Past eight months storage gets tight, so back up and clear old ones.</p></div>';
-  document.getElementById('photos').innerHTML=h;
+  h+='<div class="cd note"><h2>Monthly, not weekly</h2><p>Skin changes slowly. Weekly photos show noise. Monthly photos show the trend. '+cnt+' month'+(cnt===1?'':'s')+' saved on this device. Past eight months storage gets tight, so back up and clear old ones.</p></div>';
+  $('photos').innerHTML=h;
 }
-document.getElementById('pf').addEventListener('change',e=>{
+$('pf').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=ev=>{const im=new Image();im.onload=()=>{
     const M=900;let w=im.width,ht=im.height;if(w>ht&&w>M){ht=ht*M/w;w=M;}else if(ht>M){w=w*M/ht;ht=M;}
@@ -519,49 +582,220 @@ document.getElementById('pf').addEventListener('change',e=>{
   r.readAsDataURL(f);e.target.value='';
 });
 
-/* ── RULES ── */
+/* ── GUIDE ── */
+function weekLine(d){
+  const t=nightType(d),np=nightProduct(d);
+  const am=buildAM(d).filter(s=>s.off).map(s=>s.n);
+  let s=t==='quiet'?'Quiet night.':t==='needle'?'Microneedling, '+np.n+'.':np.n+'.';
+  const pmOff=buildPM(d).filter(s=>s.off).map(s=>s.n);
+  if(pmOff.length)s+=' Off tonight: '+[...new Set(pmOff)].join(', ')+'.';
+  if(am.length)s+=' Off this morning: '+[...new Set(am)].join(', ')+'.';
+  if(t==='quiet'&&PR().some(p=>p.kind==='mask'&&has(p.id)))s+=' Mask allowed.';
+  return s;
+}
 function renderRef(){
-  let h='<div class="hd"><div class="dt"><span>Guide</span></div><h1>The rules.<br><span>What the app enforces, and why.</span></h1></div>';
+  let h='<div class="hd"><div class="dt"><span>Guide</span></div><h1>Your week.<br><span>What the app plans, and why.</span></h1></div>';
   h+='<div class="cd"><h2>The week</h2><div style="margin-top:8px">';
-  [['Sun','Derma stamp 0.5mm. No tret, no pads, minoxidil off at night.'],['Mon','Quiet night. Minoxidil off in the morning only.'],['Tue','Tretinoin. No pads.'],['Wed','Quiet night. Pads and mask allowed.'],['Thu','Quiet night. Pads and mask allowed.'],['Fri','Tretinoin. No pads.'],['Sat','Quiet night. Pads and mask allowed.']]
-   .forEach(r=>h+='<div class="ord"><span class="i" style="width:36px;color:var(--txt);font-weight:600">'+r[0]+'</span><span class="m" style="font-size:14px;line-height:1.5">'+r[1]+'</span></div>');
+  ALL.forEach(d=>h+='<div class="ord"><span class="i" style="width:36px;color:var(--txt);font-weight:600">'+WD[d]+'</span><span class="m" style="font-size:14px;line-height:1.5">'+esc(weekLine(d))+'</span></div>');
   h+='</div></div>';
   const ord=(ttl,sub,arr)=>{h+='<div class="cd"><h2>'+ttl+'</h2><div class="sub">'+sub+'</div><div style="margin-top:8px">';
-    arr.forEach((s,i)=>h+='<div class="ord"><span class="i">'+(i+1)+'</span><span><div style="font-weight:500'+(s.st!=='own'?';color:var(--dim)':'')+'">'+s.n.replace(', paused','').replace(', skip','')+'</div><div class="k" style="margin-top:2px">'+s.b+(s.st==='want'?', not owned':s.st==='out'?', ran out':'')+'</div></span></div>');
+    if(!arr.length)h+='<div class="empty">Nothing set yet.</div>';
+    arr.forEach((s,i)=>h+='<div class="ord"><span class="i">'+(i+1)+'</span><span><div style="font-weight:500'+(s.st!=='own'?';color:var(--dim)':'')+'">'+esc(s.n)+'</div><div class="k" style="margin-top:2px">'+esc(s.b)+(s.st==='want'?(s.b?', ':'')+'not owned':s.st==='out'?(s.b?', ':'')+'ran out':'')+'</div></span></div>');
     h+='</div></div>';};
-  ord('Morning order','Thin to thick, SPF last.',buildAM(3));
-  ord('Evening order','Shown as a tretinoin night, the fullest version.',buildPM(2));
-  [['Never tret and stamp the same night','Freshly stamped skin has open microchannels. A retinoid walks straight past the barrier. That is a chemical burn, not a stronger result.'],
-   ['Pads come off on any active night','Dermatica already carries three actives. An exfoliant on top is over-processing, and the flake you get is barrier damage, not turnover.'],
-   ['Minoxidil pauses 24 hours around the stamp','Sunday night and Monday morning are skipped. Resume Monday night.'],
-   ['Vitamin C is morning only','It works alongside daylight and SPF. At night with tretinoin it is redundant and irritating.'],
-   ['Masks go on quiet nights only','After toner, in place of serums. It goes clear when it is finished. Never on a tret or stamp night.'],
-   ['Thin to thick, always','Water before oil. Actives before moisturizer. SPF last in the morning, nothing over it.'],
-   ['Consistency beats dose','Tret and minoxidil both work on cycles. A small dose every day beats a large dose sometimes.']]
+  const fullest=per=>ALL.reduce((b,d)=>build(per,d).length>build(per,b).length?d:b,0);
+  ord('Morning order','Thin to thick, sunscreen last.',buildAM(fullest('am')));
+  ord('Evening order','Shown on your fullest night.',buildPM(fullest('pm')));
+  [['A retinoid never shares a night with microneedling','On a night you microneedle, the retinoid waits for another night.'],
+   ['Exfoliants come off on active nights','Retinoid and microneedling nights skip AHA, BHA and benzoyl peroxide steps.'],
+   ['Minoxidil pauses around microneedling','The night you microneedle and the next morning are skipped.'],
+   ['Vitamin C is a morning step','It pairs with daylight and sunscreen.'],
+   ['Masks go on quiet nights','They show up in the mask slot on nights with no actives.'],
+   ['Thin to thick, always','Water before oil. Treatments before moisturizer. Sunscreen last in the morning, nothing over it.'],
+   ['A planner, not medical advice','These rules keep your plan tidy. Your dermatologist knows your skin. If they say something different, follow them.']]
    .forEach(n=>h+='<div class="cd note"><h2>'+n[0]+'</h2><p>'+n[1]+'</p></div>');
   let bytes=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf(V)===0)bytes+=(localStorage.getItem(k)||'').length;}}catch(e){}
-  h+='<div class="cd note"><h2>Backup</h2><p>Everything lives in this browser. Clearing Safari data erases it. Save a backup file now and then, and use it to move to a new phone. Using <b class="num">'+Math.round(bytes/1024)+' KB</b> of about 5,000.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="btn" data-a="export">'+ico('down',18,2)+'Save backup</button><button class="btn" style="background:var(--card2);color:var(--txt)" data-a="import">'+ico('up',18,2)+'Restore</button></div></div>';
-  document.getElementById('ref').innerHTML=h;
+  h+='<div class="cd note"><h2>Backup</h2><p>Everything lives on this phone. Clearing Safari data erases it. Save a backup now and then, and use it to move to a new phone. A routine file holds just your products and schedule. Using <b class="num">'+Math.round(bytes/1024)+' KB</b> of about 5,000.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="btn" data-a="export">'+ico('down',18,2)+'Save backup</button><button class="btn" style="background:var(--card2);color:var(--txt)" data-a="import">'+ico('up',18,2)+'Restore</button><button class="btn" style="background:var(--card2);color:var(--txt)" data-a="exportr">'+ico('down',18,2)+'Save routine</button><button class="btn" style="background:var(--card2);color:var(--txt)" data-a="setup">Redo setup</button></div></div>';
+  $('ref').innerHTML=h;
 }
-document.getElementById('impf').addEventListener('change',e=>{
+
+/* ── FILES: backup and routine ── */
+function download(obj,name){const blob=new Blob([JSON.stringify(obj)],{type:'application/json'});
+  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function useRoutine(r,msg){
+  const prev=R;R=r;if(!persist('routine',R)){R=prev;return;}
+  ensureProd();migrateDone();ov=null;renderAll();toast(msg);
+}
+function readFile(d){
+  if(d&&d.app==='skincare-routine'){const r=cleanRoutine(d.routine);if(!r)throw 0;useRoutine(r,'Routine loaded, '+r.products.length+' products');return;}
+  if(!d||d.app!=='skincare')throw 0;
+  S.done=d.done||{};S.skin=d.skin||{};S.photos=d.photos||{};S.prod=d.prod||{};S.mask=d.mask||{};S.ovr=d.ovr||{};
+  ['done','skin','photos','prod','mask','ovr'].forEach(k=>persist(k,S[k]));
+  if(d.profile){PROFILE=d.profile;persist('profile',PROFILE);}
+  const r=d.routine?cleanRoutine(d.routine):null;
+  if(r){useRoutine(r,'Backup restored');return;}
+  if(R){ensureProd();migrateDone();}
+  renderAll();toast(R?'Backup restored':'Backup restored. Now load your routine file.');
+}
+$('impf').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d||d.app!=='skincare'||!d.prod)throw 0;
-    S.done=d.done||{};S.skin=d.skin||{};S.photos=d.photos||{};S.prod=d.prod;S.mask=d.mask||{};
-    CATALOG.forEach(p=>{if(!S.prod[p.id])S.prod[p.id]={state:'want',opened:null};});
-    ['done','skin','photos','prod','mask'].forEach(k=>persist(k,S[k]));renderAll();toast('Backup restored');
-  }catch(err){toast('That is not a skincare backup file.',1);}};
+  r.onload=ev=>{try{readFile(JSON.parse(ev.target.result));}catch(err){toast('That is not a skincare backup or routine file.',1);}};
   r.readAsText(f);e.target.value='';
+});
+
+/* ── OVERLAYS: setup, product sheet, order ── */
+let ov=null;
+function hasOldData(){return ['done','skin','photos'].some(k=>{const v=S[k];return v&&Object.keys(v).length>0;})||Object.keys(S.prod).length>0;}
+function startSetup(){IV={step:hasOldData()&&!R?'back':0,skin:'',concerns:[],actives:[],days:{retinoid:[2,5],exfoliant:[3,6],needling:[0]},basics:['cleanser','moisturizer','spf'],extra:[],am:'07:00',pm:'21:30',budget:''};ov={t:'setup'};}
+let IV=null;
+const dayRow=(act,arr,g)=>'<div class="dys">'+ALL.map(i=>'<button class="'+(arr.includes(i)?'on':'')+'" data-a="'+act+'" data-g="'+g+'" data-i="'+i+'" aria-pressed="'+arr.includes(i)+'" aria-label="'+DN[i]+'">'+WD[i].slice(0,2)+'</button>').join('')+'</div>';
+const pills=(g,opts,sel,multi)=>'<div class="pills">'+opts.map(o=>{const on=multi?sel.includes(o[0]):sel===o[0];return '<button class="'+(on?'on':'')+'" data-a="iv-pick" data-g="'+g+'" data-v="'+o[0]+'"'+(multi?' data-m="1"':'')+' aria-pressed="'+on+'">'+o[1]+'</button>';}).join('')+'</div>';
+const IV_ACTIVES=[['retinoid','Retinoid or tretinoin'],['exfoliant','AHA or BHA exfoliant'],['vitc','Vitamin C'],['bpo','Benzoyl peroxide'],['needling','Microneedling'],['minoxidil','Minoxidil']];
+function setupHTML(){
+  const s=IV.step,steps=5,head=(n,t,sub)=>'<div class="hd"><div class="dt"><span>'+(n?'Step '+n+' of '+steps:'Welcome')+'</span>'+(n?'<button class="link" data-a="iv-go" data-n="'+(n-1)+'">Back</button>':'')+'</div><h1>'+t+'<br><span>'+sub+'</span></h1></div>';
+  const next=(n,label)=>'<div class="foot"><button class="btn" data-a="'+(n==='done'?'iv-done':'iv-go')+'" data-n="'+n+'">'+(label||'Next')+'</button></div>';
+  let h='';
+  if(s==='back'){
+    h+='<div class="hd"><div class="dt"><span>Welcome back</span></div><h1>Your history is safe.<br><span>Load your routine file to pick up where you left off.</span></h1></div>';
+    h+='<div class="cd note"><p>This version keeps your products and schedule in a file you own, not in the app. Your streaks, skin log and photos are still on this phone.</p></div>';
+    h+='<div class="foot"><button class="btn" data-a="import">'+ico('up',18,2)+'Load my routine file</button><button class="btn ghost" data-a="iv-go" data-n="0">Build a new routine instead</button></div>';
+  }else if(s===0){
+    h+='<div class="hd"><div class="dt"><span>Welcome</span>'+(R?'<button class="link" data-a="ov-close">Cancel</button>':'')+'</div><h1>Build your routine.<br><span>Five short questions. Change any answer later.</span></h1></div>';
+    h+='<div class="cd note"><p>This app plans your morning and evening steps night by night, skips steps that clash, and tracks how your skin does. It is a planner and journal, not medical advice. Everything stays on this phone.</p></div>';
+    if(R)h+='<div class="cd note"><p><b>This replaces your current routine.</b> Your history stays. Save your routine file first if you might want it back.</p></div>';
+    h+='<div class="foot"><button class="btn" data-a="iv-go" data-n="1">Start</button><button class="btn ghost" data-a="import">I have a routine file</button></div>';
+  }else if(s===1){
+    h+=head(1,'Your skin.','Pick what fits best.');
+    h+='<div class="cd"><h2>Skin type</h2>'+pills('skin',[['normal','Normal'],['dry','Dry'],['oily','Oily'],['combo','Combination'],['sensitive','Sensitive']],IV.skin)+'</div>';
+    h+='<div class="cd"><h2>Main concerns</h2><div class="sub">Pick any.</div>'+pills('concerns',[['acne','Breakouts'],['spots','Dark spots'],['lines','Fine lines'],['dry','Dryness'],['red','Redness'],['texture','Texture'],['hair','Brows or hair']],IV.concerns,1)+'</div>';
+    h+=next(2);
+  }else if(s===2){
+    h+=head(2,'Your actives.','Pick the ones you use. Set which nights.');
+    h+='<div class="cd">'+pills('actives',IV_ACTIVES,IV.actives,1)+'</div>';
+    [['retinoid','Retinoid nights'],['exfoliant','Exfoliant nights'],['needling','Microneedling nights']].forEach(a=>{if(IV.actives.includes(a[0]))h+='<div class="cd"><h2>'+a[1]+'</h2>'+dayRow('iv-day',IV.days[a[0]],a[0])+'</div>';});
+    const W=clashes(ivProducts().filter(p=>p.kind!=='other'));
+    if(W.length){h+='<div class="cd">';W.forEach(w=>h+='<div class="nt warn"><i></i><div>'+w+'</div></div>');h+='</div>';}
+    h+='<div class="cd note"><p>Using a prescription? Follow your dermatologist\'s schedule. You can fine-tune every product later in Shelf.</p></div>';
+    h+=next(3);
+  }else if(s===3){
+    h+=head(3,'Your products.','Start with the basics, then add your own.');
+    h+='<div class="cd"><h2>The basics</h2>'+pills('basics',[['cleanser','Cleanser'],['moisturizer','Moisturizer'],['spf','Sunscreen']],IV.basics,1)+'</div>';
+    h+='<div class="cd"><h2>Add a product</h2><div class="sub">By name for now. Add details later in Shelf.</div><label class="fl" for="ivn">Name</label><input id="ivn" data-f="ivn" maxlength="80" autocomplete="off" placeholder="Hydrating serum"><label class="fl" for="ivw">When</label><select id="ivw"><option value="am">Morning</option><option value="pm">Evening</option><option value="both" selected>Both</option></select><div class="acts"><span></span><button class="btn2" data-a="iv-add">'+ico('plus',16,2)+'Add</button></div>';
+    if(IV.extra.length){h+='<div style="margin-top:6px">';IV.extra.forEach((x,i)=>h+='<div class="ord"><span style="flex:1"><div style="font-weight:500">'+esc(x.n)+'</div><div class="k">'+(x.w==='am'?'Morning':x.w==='pm'?'Evening':'Morning and evening')+'</div></span><button class="rnd" data-a="iv-rm" data-i="'+i+'" aria-label="Remove '+esc(x.n)+'">'+ico('x',16,2)+'</button></div>');h+='</div>';}
+    h+='</div>'+next(4);
+  }else if(s===4){
+    h+=head(4,'Your times.','When you usually do each routine.');
+    h+='<div class="cd"><label class="fl" for="iva" style="margin-top:0">Morning</label><input id="iva" type="time" data-f="am" value="'+IV.am+'"><label class="fl" for="ivp">Evening</label><input id="ivp" type="time" data-f="pm" value="'+IV.pm+'"><div class="sub" style="margin-top:12px">Saved for reminders, coming in a later version.</div></div>';
+    h+=next(5);
+  }else if(s===5){
+    h+=head(5,'Your budget.','A rough monthly number, for restock ideas later.');
+    h+='<div class="cd">'+pills('budget',[['25','Under $25'],['50','$25 to $50'],['100','$50 to $100'],['more','Over $100'],['skip','Rather not say']],IV.budget)+'</div>';
+    h+=next('done','Build my routine');
+  }
+  return h;
+}
+function ivProducts(){
+  const P0=(id,n,kind,days,x)=>Object.assign({id,n,b:'',kind,days,life:0,lead:7,why:'',buy:''},x||{});
+  const L=[];
+  if(IV.basics.includes('cleanser'))L.push(P0(uid(),'Cleanser','cleanser',{am:ALL.slice(),pm:ALL.slice()}));
+  const A=IV.actives;
+  if(A.includes('vitc'))L.push(P0(uid(),'Vitamin C serum','vitc',{am:ALL.slice()}));
+  if(A.includes('bpo'))L.push(P0(uid(),'Benzoyl peroxide','bpo',{am:ALL.slice()}));
+  if(A.includes('exfoliant'))L.push(P0(uid(),'Exfoliant','exfoliant',{pm:IV.days.exfoliant.slice()}));
+  if(A.includes('retinoid'))L.push(P0(uid(),'Retinoid','retinoid',{pm:IV.days.retinoid.slice()}));
+  if(A.includes('needling'))L.push(P0(uid(),'Microneedling','needling',{pm:IV.days.needling.slice()}));
+  IV.extra.forEach(x=>L.push(P0(uid(),x.n,'other',{am:x.w!=='pm'?ALL.slice():undefined,pm:x.w!=='am'?ALL.slice():undefined})));
+  if(IV.basics.includes('moisturizer'))L.push(P0(uid(),'Moisturizer','moisturizer',{am:ALL.slice(),pm:ALL.slice()}));
+  if(IV.basics.includes('spf'))L.push(P0(uid(),'Sunscreen','spf',{am:ALL.slice()}));
+  if(A.includes('minoxidil'))L.push(P0(uid(),'Minoxidil','minoxidil',{am:ALL.slice(),pm:ALL.slice()}));
+  L.forEach(p=>{['am','pm'].forEach(k=>{if(!p.days[k])delete p.days[k];});});
+  return L;
+}
+function finishSetup(){
+  const r=cleanRoutine({products:ivProducts(),order:{am:[],pm:[]}});
+  PROFILE={skin:IV.skin,concerns:IV.concerns,am:IV.am,pm:IV.pm,budget:IV.budget,set:TKEY};persist('profile',PROFILE);
+  const prev=R;IV=null;useRoutine(r,'Routine ready');
+  if(prev)toast('New routine ready',0,()=>{R=prev;saveR();renderAll();});
+}
+function addToOrder(per,id){const a=R.order[per];if(a.includes(id))return;const r=RANK[P(id).kind]||5;const i=a.findIndex(x=>(RANK[(P(x)||{}).kind]||5)>r);if(i<0)a.push(id);else a.splice(i,0,id);}
+
+let rmArm=null;
+function sheetHTML(){
+  const d=ov.d,isNew=!P(d.id),mask=d.kind==='mask',w=d.days.am&&d.days.pm?'both':d.days.pm?'pm':'am';
+  let h='<div class="hd"><div class="dt"><span>'+(isNew?'New product':'Edit product')+'</span><button class="link" data-a="sh-cancel">Cancel</button></div><h1>'+(isNew?'Add a product.':esc(d.n)+'.')+'<br><span>'+(isNew?'Name it, then set when you use it.':'Change anything, then save.')+'</span></h1></div>';
+  h+='<div class="cd"><label class="fl" for="fn" style="margin-top:0">Name</label><input id="fn" data-f="n" maxlength="80" autocomplete="off" value="'+esc(d.n)+'">';
+  h+='<label class="fl" for="fb">Brand or detail</label><input id="fb" data-f="b" maxlength="120" autocomplete="off" value="'+esc(d.b)+'">';
+  h+='<label class="fl" for="fk">Type</label><select id="fk" data-f="kind">'+KINDS.map(k=>'<option value="'+k[0]+'"'+(d.kind===k[0]?' selected':'')+'>'+k[1]+'</option>').join('')+'</select></div>';
+  if(!mask){
+    h+='<div class="cd"><h2>When</h2><div class="seg in" style="margin:12px 0 0">'+[['am','Morning'],['pm','Evening'],['both','Both']].map(x=>'<button class="'+(w===x[0]?'on':'')+'" data-a="sh-when" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+    if(d.days.am)h+='<label class="fl">Which mornings</label>'+dayRow('sh-day',d.days.am,'am');
+    if(d.days.pm)h+='<label class="fl">Which evenings</label>'+dayRow('sh-day',d.days.pm,'pm');
+    h+='</div>';
+  }
+  h+='<div class="cd"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="fl" for="fl" style="margin-top:0">Lasts about, days</label><input id="fl" data-f="life" type="number" inputmode="numeric" min="0" max="999" value="'+(d.life||'')+'" placeholder="90"></div><div><label class="fl" for="fr" style="margin-top:0">Reorder, days ahead</label><input id="fr" data-f="lead" type="number" inputmode="numeric" min="0" max="90" value="'+(d.lead||7)+'"></div></div>';
+  h+='<label class="fl" for="fy">Where to buy</label><input id="fy" data-f="buy" maxlength="80" autocomplete="off" value="'+esc(d.buy)+'">';
+  h+='<label class="fl" for="fw">Note</label><textarea id="fw" data-f="why" rows="3" maxlength="400">'+esc(d.why)+'</textarea>';
+  h+='<button class="opt" data-a="sh-rx" aria-pressed="'+!!d.rx+'" style="margin-top:6px"><span style="flex:1"><div style="font-weight:500">Prescription</div><div class="k" style="margin-top:3px">Adds a reminder to follow your dermatologist\'s directions.</div></span><span class="'+(d.rx?'link':'k')+'">'+(d.rx?'On':'Off')+'</span></button></div>';
+  const others=PR().filter(p=>p.id!==d.id).concat([d]),W=clashes(others).filter(x=>x.indexOf(esc(d.n)||'\u0000')>-1);
+  h+='<div id="shw">'+(W.length?'<div class="cd">'+W.map(x=>'<div class="nt warn"><i></i><div>'+x+'</div></div>').join('')+'</div>':'')+'</div>';
+  h+='<div class="foot"><button class="btn" data-a="sh-save">Save</button>'+(isNew?'':'<button class="btn ghost danger" data-a="sh-rm">'+(rmArm===d.id?'Tap again to remove':'Remove from routine')+'</button>')+'</div>';
+  return h;
+}
+function openSheet(id){
+  const p=id?P(id):null;rmArm=null;
+  ov={t:'sheet',d:p?JSON.parse(JSON.stringify(p)):{id:uid(),n:'',b:'',kind:'other',days:{am:ALL.slice()},life:0,lead:7,why:'',buy:''}};
+  if(!ov.d.days)ov.d.days={};renderOv();
+}
+function saveSheet(){
+  const d=ov.d;d.n=d.n.trim();if(!d.n){toast('Add a name first.',1);return;}
+  if(!R)R={v:1,products:[],order:{am:[],pm:[]}};
+  if(d.kind==='mask')d.days={};
+  const prev=JSON.parse(JSON.stringify(R)),i=R.products.findIndex(p=>p.id===d.id),isNew=i<0;
+  if(isNew)R.products.push(d);else R.products[i]=d;
+  ['am','pm'].forEach(per=>{if(d.days[per])addToOrder(per,d.id);else R.order[per]=R.order[per].filter(x=>x!==d.id);});
+  if(isNew&&!S.prod[d.id])S.prod[d.id]={state:'own',opened:null};
+  saveR();persist('prod',S.prod);ov=null;renderAll();
+  toast(isNew?d.n+' added':d.n+' saved',0,()=>{R=prev;saveR();renderAll();});
+}
+function removeProduct(id){
+  const prev=JSON.parse(JSON.stringify(R)),p=P(id);
+  R.products=R.products.filter(x=>x.id!==id);R.order.am=R.order.am.filter(x=>x!==id);R.order.pm=R.order.pm.filter(x=>x!==id);
+  saveR();ov=null;rmArm=null;renderAll();toast(p.n+' removed',0,()=>{R=prev;saveR();renderAll();});
+}
+function orderHTML(){
+  const per=ov.per,a=R?R.order[per]:[];
+  let h='<div class="hd"><div class="dt"><span>Order</span><button class="link" data-a="ov-close">Done</button></div><h1>Change the order.<br><span>Thin to thick works for most routines.</span></h1></div>';
+  h+='<div class="seg"><button data-a="ord-per" data-v="am" class="'+(per==='am'?'on':'')+'">'+ico('sun',18)+'Morning</button><button data-a="ord-per" data-v="pm" class="'+(per==='pm'?'on':'')+'">'+ico('moon',18)+'Evening</button></div>';
+  h+='<div class="cd">';
+  if(!a.length)h+='<div class="empty">Nothing set for the '+(per==='am'?'morning':'evening')+'.</div>';
+  a.forEach((id,i)=>{const p=P(id);h+='<div class="ord" style="align-items:center"><span class="i">'+(i+1)+'</span><span style="flex:1;min-width:0"><div style="font-weight:500">'+esc(p.n)+'</div>'+(p.b?'<div class="k" style="margin-top:2px">'+esc(p.b)+'</div>':'')+'</span>'+
+    '<button class="rnd" data-a="mv" data-id="'+esc(id)+'" data-n="-1" aria-label="Move '+esc(p.n)+' up"'+(i===0?' disabled':'')+'>'+ico('chevup',18,2)+'</button><button class="rnd" data-a="mv" data-id="'+esc(id)+'" data-n="1" aria-label="Move '+esc(p.n)+' down"'+(i===a.length-1?' disabled':'')+'>'+ico('chevdown',18,2)+'</button></div>';});
+  h+='</div>';
+  return h;
+}
+function renderOv(){
+  const o=$('ov');
+  if(!ov){o.className='ov';o.innerHTML='';document.body.classList.remove('lock');return;}
+  o.innerHTML='<div class="wrap">'+(ov.t==='setup'?setupHTML():ov.t==='sheet'?sheetHTML():orderHTML())+'</div>';
+  o.className='ov on';document.body.classList.add('lock');
+}
+document.addEventListener('input',e=>{
+  const f=e.target.dataset&&e.target.dataset.f;if(!f)return;
+  if(ov&&ov.t==='sheet'){const d=ov.d;if(f==='life'||f==='lead')d[f]=Math.max(0,parseInt(e.target.value,10)||0);else d[f]=e.target.value;
+    if(f==='kind'){if(d.kind==='mask')d.days={};else if(!d.days.am&&!d.days.pm)d.days={am:ALL.slice()};renderOv();}}
+  else if(ov&&ov.t==='setup'&&IV){if(f==='am'||f==='pm')IV[f]=e.target.value;}
 });
 
 /* ── tabs + actions ── */
 const TABS=[['week','cal','Week'],['streak','flame','Streak'],['skin','pulse','Skin'],['shelf','box','Shelf'],['photos','cam','Photos'],['ref','book','Guide']];
 let tab='week';
-function renderTabs(){document.getElementById('tb').innerHTML=TABS.map(t=>'<button data-a="tab" data-v="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'" aria-label="'+t[2]+'"'+(tab===t[0]?' aria-current="page"':'')+'>'+ico(t[1],22)+'<span>'+t[2]+'</span></button>').join('');}
-function renderAll(){renderWeek();renderStreak();renderSkin();renderShelf();renderPhotos();renderRef();renderTabs();}
+function renderTabs(){$('tb').innerHTML=TABS.map(t=>'<button data-a="tab" data-v="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'" aria-label="'+t[2]+'"'+(tab===t[0]?' aria-current="page"':'')+'>'+ico(t[1],22)+'<span>'+t[2]+'</span></button>').join('');}
+function renderAll(){if(!R&&!ov)startSetup();renderWeek();renderStreak();renderSkin();renderShelf();renderPhotos();renderRef();renderTabs();renderOv();}
+const togArr=(a,v)=>{const i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v);a.sort((x,y)=>x-y);};
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='tab'){tab=v;document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id===v));renderAll();window.scrollTo(0,0);}
-  else if(a==='tog')tog(b.dataset.k,b.dataset.p,+b.dataset.i);
+  else if(a==='tog')tog(b.dataset.k,b.dataset.p,b.dataset.id);
+  else if(a==='keep')keepStep(b.dataset.k,b.dataset.p,b.dataset.id);
   else if(a==='day')pickDay(+b.dataset.i);
   else if(a==='wk')shiftWeek(+b.dataset.n);
   else if(a==='today'){wkOffset=0;selDate=new Date(TODAY);renderAll();}
@@ -572,12 +806,32 @@ document.addEventListener('click',e=>{
   else if(a==='state')setState(b.dataset.id,v);
   else if(a==='open')openNow(b.dataset.id);
   else if(a==='pm'){const[y,m]=pmn.split('-').map(Number);pmn=mkey(new Date(y,m-1+(+b.dataset.n),1));renderPhotos();}
-  else if(a==='pick'){pslot=v;document.getElementById('pf').click();}
+  else if(a==='pick'){pslot=v;$('pf').click();}
   else if(a==='clrm'){delete S.photos[pmn];persist('photos',S.photos);renderPhotos();toast('Month cleared');}
-  else if(a==='export'){const blob=new Blob([JSON.stringify({app:'skincare',v:V,saved:TKEY,done:S.done,skin:S.skin,photos:S.photos,prod:S.prod,mask:S.mask})],{type:'application/json'});
-    const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='skincare-backup-'+TKEY+'.json';l.click();URL.revokeObjectURL(u);toast('Backup saved');}
-  else if(a==='import')document.getElementById('impf').click();
+  else if(a==='export'){download({app:'skincare',v:V,saved:TKEY,done:S.done,skin:S.skin,photos:S.photos,prod:S.prod,mask:S.mask,ovr:S.ovr,routine:R,profile:PROFILE},'skincare-backup-'+TKEY+'.json');toast('Backup saved');}
+  else if(a==='exportr'){if(!R||!R.products.length){toast('Nothing to save yet.',1);return;}download({app:'skincare-routine',v:1,saved:TKEY,routine:R},'skincare-routine-'+TKEY+'.json');toast('Routine saved');}
+  else if(a==='import')$('impf').click();
+  else if(a==='undo'){const u=toast.u;toast.u=null;$('toast').className='toast';if(u){u();toast('Undone');}}
+  else if(a==='add')openSheet(null);
+  else if(a==='edit')openSheet(b.dataset.id);
+  else if(a==='order'){ov={t:'order',per:'am'};renderOv();}
+  else if(a==='ord-per'){ov.per=v;renderOv();}
+  else if(a==='mv'){const arr=R.order[ov.per],i=arr.indexOf(b.dataset.id),j=i+(+b.dataset.n);if(i<0||j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];saveR();renderAll();}
+  else if(a==='ov-close'||a==='sh-cancel'){ov=null;rmArm=null;renderAll();}
+  else if(a==='sh-when'){const d=ov.d;d.days={am:v!=='pm'?(d.days.am||ALL.slice()):undefined,pm:v!=='am'?(d.days.pm||ALL.slice()):undefined};['am','pm'].forEach(k=>{if(!d.days[k])delete d.days[k];});renderOv();}
+  else if(a==='sh-day'){togArr(ov.d.days[b.dataset.g],+b.dataset.i);renderOv();}
+  else if(a==='sh-rx'){ov.d.rx=!ov.d.rx;renderOv();}
+  else if(a==='sh-save')saveSheet();
+  else if(a==='sh-rm'){const id=ov.d.id;if(rmArm===id){removeProduct(id);return;}rmArm=id;renderOv();setTimeout(()=>{if(rmArm===id&&ov){rmArm=null;renderOv();}},3500);}
+  else if(a==='setup'){startSetup();IV.step=0;renderOv();window.scrollTo(0,0);}
+  else if(a==='iv-go'){if(b.dataset.n==='done')return;IV.step=+b.dataset.n;renderOv();$('ov').scrollTo&&$('ov').scrollTo(0,0);}
+  else if(a==='iv-pick'){const g=b.dataset.g;if(b.dataset.m)togArr(IV[g],v);else IV[g]=IV[g]===v?'':v;renderOv();}
+  else if(a==='iv-day'){togArr(IV.days[b.dataset.g],+b.dataset.i);renderOv();}
+  else if(a==='iv-add'){const n=($('ivn').value||'').trim();if(!n){toast('Type a name first.',1);return;}IV.extra.push({n:n.slice(0,80),w:$('ivw').value});renderOv();}
+  else if(a==='iv-rm'){IV.extra.splice(+b.dataset.i,1);renderOv();}
+  else if(a==='iv-done')finishSetup();
 });
+ensureProd();migrateDone();
 renderAll();
 </script>
 </body>

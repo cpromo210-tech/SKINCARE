@@ -9,7 +9,9 @@ A skincare routine tracker. It shows today's AM or PM checklist from a weekly sc
 - Market research: the owner's vault note `Projects/Software/App Research/Skincare.md`.
 
 ## Saved data: never break it
-- The state object `S` is saved under the localStorage prefix `skinv2`. Keys: `skinv2_done`, `skinv2_skin`, `skinv2_prod`, `skinv2_mask`, `skinv2_photos`.
+- The state object `S` is saved under the localStorage prefix `skinv2`. Keys: `skinv2_done`, `skinv2_skin`, `skinv2_prod`, `skinv2_mask`, `skinv2_photos`, `skinv2_routine`, `skinv2_profile`.
+- No one's routine ships in the code. Every phone builds its own (first-run interview) or loads a routine file. The owner's routine lives in a private file outside this repo. Never commit real product lists, photos or logs here.
+- `S.done[date].am/pm` hold product ids. Old saves hold step positions (numbers); `migrateDone()` turns them into ids using the routine's `legacy` map.
 - Do not rename the prefix. Do not change field shapes without a migration that reads the old shape. The tests seed old-format data to prove it still loads.
 
 ## Test
@@ -17,14 +19,14 @@ A skincare routine tracker. It shows today's AM or PM checklist from a weekly sc
 npm install
 npm test
 ```
-`tests/app.test.js` boots `index.html` in jsdom with old-format saved data. It checks that the data loads, the six panels and tabs, the weekly schedule engine (stamp, tret and rest nights), tapping steps and undo, streak and rating, past days, shelf states and the reorder countdown, masks, the loud save-failure toast, and no em dashes or emoji in the UI. Every line must say PASS and the run exits 0.
+`tests/app.test.js` boots `index.html` in jsdom: once with old-format saved data plus the generic `tests/fixtures/sample-routine.json`, once as a brand new phone. It checks the welcome-back screen and history conversion, the interview, adding, editing, reordering and removing products, clash warnings, the weekly schedule engine (needling, retinoid and quiet nights), tapping steps and undo, streak and rating, past days, shelf states and the reorder countdown, masks, the loud save-failure toast, and no em dashes or emoji in the UI. Every line must say PASS and the run exits 0.
 
 ## Health and medical wording
 This app is not a medical device. Never write copy that diagnoses, treats or promises results ("cures acne"). Product notes explain what a product is for and how to use it. Skin photos and skin logs count as sensitive health data in some states. Keep them on the device unless the owner approves a privacy plan.
 
 ## Hard rules (every change)
 1. The app is one self-contained file: `index.html` at the repo root. No build step, no external scripts except the Google Fonts link. It must work offline.
-2. Never rename the localStorage prefix (see "Saved data" below). The owner's real data lives under it on his iPhone. Changing it wipes his app.
+2. Never rename the localStorage prefix (see "Saved data" above). The owner's real data lives under it on his iPhone. Changing it wipes his app.
 3. Never use `confirm()`, `alert()` or `prompt()`. iOS home-screen apps block them. Use two-tap in-page confirms and the toast with Undo.
 4. Save on every change. If a save fails (storage full), show a loud red toast. Never fail silently.
 5. Dates are local: build `YYYY-MM-DD` from `getFullYear/getMonth/getDate`. Never `toISOString()` (it gives the wrong day at night in Texas).

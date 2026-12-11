@@ -23,7 +23,8 @@ Six tabs on the floating bar:
 - `S.prod`: product states.
 - `S.mask`: mask and stamp choices.
 - `S.photos`: dated photos (JPEG data URLs).
-- The product list is hard-coded in the `CATALOG` array as `{id, n, b, slot, pos, life, kr, why, buy}`. It is the owner's real routine. `nightType(day)`, `buildAM(day)` and `buildPM(day)` turn it into each day's steps.
+- `skinv2_routine`: `{v:1, products:[{id,n,b,kind,days:{am,pm},life,lead,why,buy,rx,area,tag,start,sw,notes}], order:{am,pm}, legacy}`. Built by the first-run interview or loaded from a routine file. `nightType(day)`, `buildAM(day)` and `buildPM(day)` turn it into each day's steps, and `skipWhy()` skips clashing steps with a one-line reason. `clashes()` lists warnings for the Shelf schedule check.
+- `skinv2_profile`: interview answers (skin type, concerns, AM and PM times, budget).
 
 ## Known gaps and risks
 - The routine is hard-coded for one person. A new user cannot build their own routine, add products, or change the schedule. This is the biggest blocker to other people using it.

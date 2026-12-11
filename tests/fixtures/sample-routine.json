@@ -1,0 +1,30 @@
+{
+ "app": "skincare-routine",
+ "v": 1,
+ "saved": "2026-12-10",
+ "routine": {
+  "v": 1,
+  "products": [
+   {"id": "wash", "n": "Gentle cleanser", "b": "Sample brand", "kind": "cleanser", "days": {"am": [0,1,2,3,4,5,6], "pm": [0,1,2,3,4,5,6]}, "life": 90, "lead": 7, "why": "Cleans without stripping.", "buy": "Any store"},
+   {"id": "ha", "n": "Hydrating serum", "b": "Sample brand", "kind": "serum", "days": {"am": [0,1,2,3,4,5,6]}, "life": 90, "lead": 14, "why": "Onto damp skin.", "buy": "Online"},
+   {"id": "vitc", "n": "Vitamin C serum", "b": "Sample brand", "kind": "vitc", "days": {"am": [0,1,2,3,4,5,6]}, "life": 60, "lead": 7, "why": "Morning only.", "buy": ""},
+   {"id": "cream", "n": "Barrier cream", "b": "Sample brand", "kind": "moisturizer", "days": {"am": [0,1,2,3,4,5,6], "pm": [0,1,2,3,4,5,6]}, "life": 75, "lead": 7, "why": "Locks everything in.", "buy": ""},
+   {"id": "spf", "n": "Sunscreen", "b": "SPF 50", "kind": "spf", "days": {"am": [0,1,2,3,4,5,6]}, "life": 60, "lead": 7, "why": "Last step.", "buy": ""},
+   {"id": "mxa", "n": "Minoxidil", "b": "Morning dose", "kind": "minoxidil", "days": {"am": [0,1,2,3,4,5,6]}, "life": 30, "lead": 7, "why": "", "buy": "", "area": "Brows", "start": "2026-06-01"},
+   {"id": "pads", "n": "Exfoliating pads", "b": "Sample brand", "kind": "exfoliant", "days": {"pm": [1,3,4,6]}, "life": 70, "lead": 7, "why": "", "buy": ""},
+   {"id": "ret", "n": "Retinoid cream", "b": "Sample Rx", "kind": "retinoid", "days": {"pm": [2,5]}, "life": 60, "lead": 7, "why": "Pea size.", "buy": "", "rx": true, "tag": "Tret"},
+   {"id": "stamp", "n": "Derma stamp", "b": "0.5mm", "kind": "needling", "days": {"pm": [0]}, "life": 180, "lead": 7, "why": "", "buy": "", "tag": "Stamp"},
+   {"id": "mxp", "n": "Minoxidil", "b": "Evening dose", "kind": "minoxidil", "days": {"pm": [0,1,2,3,4,5,6]}, "life": 30, "lead": 7, "why": "", "buy": ""},
+   {"id": "repair", "n": "Repair serum", "b": "Sample brand", "kind": "serum", "days": {"pm": [0,1,2,3,4,5,6]}, "life": 120, "lead": 7, "why": "", "buy": ""},
+   {"id": "mask1", "n": "Sheet mask", "b": "Sample brand", "kind": "mask", "days": {}, "life": 60, "lead": 14, "why": "Quiet nights only.", "buy": "", "sw": "#9b7bb8"}
+  ],
+  "order": {
+   "am": ["wash", "vitc", "ha", "cream", "spf", "mxa"],
+   "pm": ["wash", "pads", "repair", "ret", "stamp", "cream", "mxp"]
+  },
+  "legacy": {
+   "am": [["wash","vitc","ha","cream","spf","mxa"],["wash","vitc","ha","cream","spf","mxa"],["wash","vitc","ha","cream","spf","mxa"],["wash","vitc","ha","cream","spf","mxa"],["wash","vitc","ha","cream","spf","mxa"],["wash","vitc","ha","cream","spf","mxa"],["wash","vitc","ha","cream","spf","mxa"]],
+   "pm": [["wash","pads","repair","stamp","cream","mxp"],["wash","pads","repair","cream","mxp"],["wash","pads","repair","ret","cream","mxp"],["wash","pads","repair","cream","mxp"],["wash","pads","repair","cream","mxp"],["wash","pads","repair","ret","cream","mxp"],["wash","pads","repair","cream","mxp"]]
+  }
+ }
+}
