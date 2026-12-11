@@ -1,0 +1,56 @@
+# Skincare: read this first
+
+A skincare routine tracker. It shows today's AM or PM checklist from a weekly schedule built around retinoid nights, then tracks streaks, skin days, products and progress photos.
+
+- Live: https://cpromo210-tech.github.io/SKINCARE/
+- Owner: Nate (cpromo210-tech). He uses this app daily on his iPhone as a Home Screen web app, with his real routine and history in it.
+- Read `HANDOFF.md` next for the current state, data model and what to build next.
+- Long-term goal: turn this into a real app other people pay for (App Store and Google Play). Build every change to that standard.
+- Market research: the owner's vault note `Projects/Software/App Research/Skincare.md`.
+
+## Saved data: never break it
+- The state object `S` is saved under the localStorage prefix `skinv2`. Keys: `skinv2_done`, `skinv2_skin`, `skinv2_prod`, `skinv2_mask`, `skinv2_photos`.
+- Do not rename the prefix. Do not change field shapes without a migration that reads the old shape. The tests seed old-format data to prove it still loads.
+
+## Test
+```
+npm install
+npm test
+```
+`tests/app.test.js` boots `index.html` in jsdom with old-format saved data. It checks that the data loads, the six panels and tabs, the weekly schedule engine (stamp, tret and rest nights), tapping steps and undo, streak and rating, past days, shelf states and the reorder countdown, masks, the loud save-failure toast, and no em dashes or emoji in the UI. Every line must say PASS and the run exits 0.
+
+## Health and medical wording
+This app is not a medical device. Never write copy that diagnoses, treats or promises results ("cures acne"). Product notes explain what a product is for and how to use it. Skin photos and skin logs count as sensitive health data in some states. Keep them on the device unless the owner approves a privacy plan.
+
+## Hard rules (every change)
+1. The app is one self-contained file: `index.html` at the repo root. No build step, no external scripts except the Google Fonts link. It must work offline.
+2. Never rename the localStorage prefix (see "Saved data" below). The owner's real data lives under it on his iPhone. Changing it wipes his app.
+3. Never use `confirm()`, `alert()` or `prompt()`. iOS home-screen apps block them. Use two-tap in-page confirms and the toast with Undo.
+4. Save on every change. If a save fails (storage full), show a loud red toast. Never fail silently.
+5. Dates are local: build `YYYY-MM-DD` from `getFullYear/getMonth/getDate`. Never `toISOString()` (it gives the wrong day at night in Texas).
+6. Inputs are 16px or larger so iPhone does not zoom.
+7. Copy: plain words, sentence case, short active sentences. No em dashes, no en dashes, no middle dots, no emoji icons. Icons are inline lucide SVG paths.
+8. Click handling is delegated through `data-a="action"` attributes. No inline `onclick`.
+9. Never remove a feature the app already has unless the owner says so.
+10. Any change to how it looks: take 390x844 screenshots (Playwright, deviceScaleFactor 2) and show the owner BEFORE shipping.
+11. Run the tests before saying something works. Add a test for every new feature.
+12. Never touch anything ADMT (the ADMT vault, admt-* repos, ADMT data).
+13. Ask the owner before anything that costs money, creates an account, or changes DNS or settings.
+
+## How to work and ship
+- Work on a branch. Commit to `main` only when the owner says "ship".
+- Before shipping, tag the current live version so it can be restored: `git tag keep-YYYYMMDD && git push origin --tags`.
+- GitHub Pages publishes `index.html` from `main` within about a minute. The URL never changes, so the owner's Home Screen icon keeps working.
+- After every ship, give the owner the live link and tell him to pull down to refresh once.
+- Commit messages: short, what changed and why.
+
+## Design system: Graphite (approved Nov 2026)
+True black, graphite cards, one sand accent. Hanken Grotesk (Google Fonts, system fallback).
+```
+--bg:#000; --card:#131313; --card2:#1C1C1C; --line:#1F1F1F; --line2:#2E2E2E;
+--txt:#F4F2EE; --mid:#8F8B84; --dim:#55524D; --sand:#DCC7A3; --ink:#16130E;
+--warn:#E0A458; --bad:#E5675B
+```
+Cards: radius 22px, 1px border. Header: a small muted line, then a 28px sentence headline with a muted second line. Floating pill tab bar at the bottom (active tab is a light pill with icon and label; others icon only). Segmented pill controls. Minimum font 12px. Safe-area insets, theme-color and apple-mobile-web-app metas, `prefers-reduced-motion`, `:focus-visible`.
+The owner's taste: professional, not cartoony, not "AI looking", likes black. Look at popular real apps for reference, not templates.
+
