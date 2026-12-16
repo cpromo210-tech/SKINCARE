@@ -1,0 +1,98 @@
+# AGENTS.md: Skincare
+
+Rules for every AI tool here: Claude Code, Codex and Antigravity (Gemini). Codex and Antigravity read this file automatically; Claude Code and Gemini also get a pointer in CLAUDE.md and GEMINI.md. Keep this file under 20 KB.
+
+# Part 1: this app
+
+## App notes (moved here from the old CLAUDE.md)
+
+A skincare routine tracker. It shows today's AM or PM checklist from a weekly schedule built around retinoid nights, then tracks streaks, skin days, products and progress photos.
+
+- Live: https://cpromo210-tech.github.io/SKINCARE/
+- Owner: Nate (cpromo210-tech). He uses this app daily on his iPhone as a Home Screen web app, with his real routine and history in it.
+- Read `HANDOFF.md` next for the current state, data model and what to build next, then `docs/DIRECTION.md` for where the app is going. DIRECTION wins where they differ.
+- Long-term goal: turn this into a real app other people pay for (App Store and Google Play). Build every change to that standard.
+- Market research: the owner's vault note `Projects/Software/App Research/Skincare.md`.
+
+### Saved data: never break it
+- The state object `S` is saved under the localStorage prefix `skinv2`. Keys: `skinv2_done`, `skinv2_skin`, `skinv2_prod`, `skinv2_mask`, `skinv2_photos`, `skinv2_routine`, `skinv2_profile`.
+- No one's routine ships in the code. Every phone builds its own (first-run interview) or loads a routine file. The owner's routine lives in a private file outside this repo. Never commit real product lists, photos or logs here.
+- `S.done[date].am/pm` hold product ids. Old saves hold step positions (numbers); `migrateDone()` turns them into ids using the routine's `legacy` map.
+- Do not rename the prefix. Do not change field shapes without a migration that reads the old shape. The tests seed old-format data to prove it still loads.
+
+### Test
+```
+npm install
+npm test
+```
+`tests/app.test.js` boots `index.html` in jsdom: once with old-format saved data plus the generic `tests/fixtures/sample-routine.json`, once as a brand new phone. It checks the welcome-back screen and history conversion, the interview, adding, editing, reordering and removing products, clash warnings, the weekly schedule engine (needling, retinoid and quiet nights), tapping steps and undo, streak and rating, past days, shelf states and the reorder countdown, masks, the loud save-failure toast, and no em dashes or emoji in the UI. Every line must say PASS and the run exits 0.
+
+### Health and medical wording
+This app is not a medical device. Never write copy that diagnoses, treats or promises results ("cures acne"). Product notes explain what a product is for and how to use it. Skin photos and skin logs count as sensitive health data in some states. Keep them on the device unless the owner approves a privacy plan.
+
+### Hard rules (every change)
+1. The app is one self-contained file: `index.html` at the repo root. No build step, no external scripts except the Google Fonts link. It must work offline. Exception (Nate chose this, Dec 2026): `mobile/` holds the Expo rebuild on `claude/expo-rebuild`. It has its own build. `index.html` stays the live app until Nate approves the switch.
+2. Never rename the localStorage prefix (see "Saved data" above). The owner's real data lives under it on his iPhone. Changing it wipes his app.
+3. Never use `confirm()`, `alert()` or `prompt()`. iOS home-screen apps block them. Use two-tap in-page confirms and the toast with Undo.
+4. Save on every change. If a save fails (storage full), show a loud red toast. Never fail silently.
+5. Dates are local: build `YYYY-MM-DD` from `getFullYear/getMonth/getDate`. Never `toISOString()` (it gives the wrong day at night in Texas).
+6. Inputs are 16px or larger so iPhone does not zoom.
+7. Copy: plain words, sentence case, short active sentences. No em dashes, no en dashes, no middle dots, no emoji icons. Icons are inline lucide SVG paths.
+8. Click handling is delegated through `data-a="action"` attributes. No inline `onclick`.
+9. Never remove a feature the app already has unless the owner says so.
+10. Any change to how it looks: take 390x844 screenshots (Playwright, deviceScaleFactor 2) and show the owner BEFORE shipping.
+11. Run the tests before saying something works. Add a test for every new feature.
+12. Never touch anything ADMT (the ADMT vault, admt-* repos, ADMT data).
+13. Ask the owner before anything that costs money, creates an account, or changes DNS or settings.
+
+### How to work and ship
+- Work on a branch. Commit to `main` only when the owner says "ship".
+- Before shipping, tag the current live version so it can be restored: `git tag keep-YYYYMMDD && git push origin --tags`.
+- GitHub Pages publishes `index.html` from `main` within about a minute. The URL never changes, so the owner's Home Screen icon keeps working.
+- After every ship, give the owner the live link and tell him to pull down to refresh once.
+- Commit messages: short, what changed and why.
+
+### Design system: Graphite (approved Nov 2026)
+True black, graphite cards, one sand accent. Hanken Grotesk (Google Fonts, system fallback).
+```
+--bg:#000; --card:#131313; --card2:#1C1C1C; --line:#1F1F1F; --line2:#2E2E2E;
+--txt:#F4F2EE; --mid:#8F8B84; --dim:#55524D; --sand:#DCC7A3; --ink:#16130E;
+--warn:#E0A458; --bad:#E5675B
+```
+Cards: radius 22px, 1px border. Header: a small muted line, then a 28px sentence headline with a muted second line. Floating pill tab bar at the bottom (active tab is a light pill with icon and label; others icon only). Segmented pill controls. Minimum font 12px. Safe-area insets, theme-color and apple-mobile-web-app metas, `prefers-reduced-motion`, `:focus-visible`.
+The owner's taste: professional, not cartoony, not "AI looking", likes black. Look at popular real apps for reference, not templates.
+
+Where these app notes say "commit to main when the owner says ship", read it as: merge to `main` only on Nate's OK, after review.
+
+# Part 2: rules shared by every repo
+
+## Hard rules (these win over anything else in this file)
+- No secrets in code. Keys, tokens and passwords live in Cloudflare or GitHub secrets, or in a local `.env` that git ignores. `.env.example` lists names only.
+- Never commit to `main`. Work on a branch.
+- Never deploy, publish or merge without Nate's OK.
+- No real personal or patient data in files, tests or screenshots. Use made-up sample data.
+- Don't delete files you didn't create without asking.
+- Don't upgrade or add dependencies without saying why.
+- Never force-push, and never rewrite history on a branch someone else uses.
+- Plain words and short sentences in anything Nate reads. No em dashes.
+
+## Session protocol
+1. `git fetch` and `git pull`. Read this file, the top of `HANDOFF.md`, and the brief in `docs/briefs/` if there is one.
+2. Check the lock. The first line of `HANDOFF.md` is `STATUS: FREE` or `STATUS: IN USE by <tool> on <branch> since <date time>`. Check it on `main` and on every open `claude/`, `codex/` or `gemini/` branch (`git show origin/<branch>:HANDOFF.md`). If another tool has it IN USE, stop and tell Nate.
+3. Make your branch: `claude/<task>`, `codex/<task>` or `gemini/<task>`. Set the lock to IN USE on it, commit, and push the branch so the others can see it.
+4. Commit small and often, with clear messages ("add water tracker card", not "updates").
+5. Before stopping, even if usage is about to run out: commit, push, add a `HANDOFF.md` entry on top (date, tool, branch, what got done, what is half-done, exact next step, anything broken, commands to verify), and set the lock back to `STATUS: FREE`.
+
+## Who does what
+- **Claude Code:** plans, architecture, tricky bugs, security, writes the briefs, reviews and merges.
+- **Codex:** well-defined coding tasks from a brief, plus tests and refactors.
+- **Antigravity / Gemini:** bulk work from a brief: screens built from a spec, copy, docs, research, simple fixes.
+- Every non-Claude change gets reviewed before it merges to `main`, by Claude Code or by a different tool than the one that wrote it.
+
+## Versions and rollback
+- `main` is the version that works. Work merges only after review, and only on Nate's OK.
+- Before each merge to `main`, tag it: `git tag -a vYYYY.MM.DD-<short-name> -m "<what changed>"`, then push the tag.
+- `v0-original` marks the starting point (2026-12-14).
+- Undo a bad merge with `git revert <commit>` (safe, keeps history). Look at any saved version with `git checkout <tag>`.
+- This laptop blocks pushes to `main` (a pre-push hook in each repo). When Nate has OK'd a merge: `ALLOW_MAIN_PUSH=1 git push origin main`. Never use that for anything else.
+- Cloud tools are not covered by the laptop block, so in the cloud: push your branch and open a pull request. Never push to `main`.
