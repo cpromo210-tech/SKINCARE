@@ -15,7 +15,7 @@ A skincare routine tracker. It shows today's AM or PM checklist from a weekly sc
 - Market research: the owner's vault note `Projects/Software/App Research/Skincare.md`.
 
 ### Saved data: never break it
-- The state object `S` is saved under the localStorage prefix `skinv2`. Keys: `skinv2_done`, `skinv2_skin`, `skinv2_prod`, `skinv2_mask`, `skinv2_photos`, `skinv2_routine`, `skinv2_profile`.
+- The state object `S` is saved under the localStorage prefix `skinv2`. Keys: `skinv2_done`, `skinv2_skin`, `skinv2_prod`, `skinv2_mask`, `skinv2_photos`, `skinv2_routine`, `skinv2_profile`, `skinv2_ovr` (steps kept on purpose despite a skip).
 - No one's routine ships in the code. Every phone builds its own (first-run interview) or loads a routine file. The owner's routine lives in a private file outside this repo. Never commit real product lists, photos or logs here.
 - `S.done[date].am/pm` hold product ids. Old saves hold step positions (numbers); `migrateDone()` turns them into ids using the routine's `legacy` map.
 - Do not rename the prefix. Do not change field shapes without a migration that reads the old shape. The tests seed old-format data to prove it still loads.

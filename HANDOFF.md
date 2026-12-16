@@ -1,8 +1,16 @@
-STATUS: IN USE by Claude Code on claude/expo-rebuild since 2026-12-16
+STATUS: FREE
 
 # HANDOFF (newest entry on top)
 
 Each entry: date, tool, branch, what got done, what is half-done, exact next step, anything broken, commands to verify. The first line is the lock (see AGENTS.md, Session protocol).
+
+## 2026-12-16 Claude Code, branch claude/expo-rebuild (Expo rebuild, Phase 1 of 5)
+- Done: Expo SDK 58 app in `mobile/` (TypeScript, Expo Router, routes in `mobile/src/app/`). Design tokens in `mobile/src/theme/tokens.ts` (Graphite colors; `dim` raised to #87837C to pass contrast). The app's rules moved to pure TypeScript in `mobile/src/lib/routine.ts` (cleanRoutine, migrateDone, schedule, skipWhy, build, dayScore, streak, clashes, addToOrder, starterProducts, daysLeft). Storage layer `storage.web.ts` (same `skinv2_*` localStorage keys) and `storage.ts` (AsyncStorage on phones). Placeholder home screen only. Web export uses `experiments.baseUrl: /SKINCARE` and `web.output: static`.
+- This branch was cut from `editable-routine` (unshipped) plus latest `main`, because the rebuild needs the editable-routine features.
+- Half-done: nothing inside Phase 1. Phases 2 to 5: components, screens at parity, import validation and photos, then swap the live link.
+- Exact next step: Nate OKs Phase 2 (components: Button, Segmented, Pill, Card, Notice, Sheet, ListRow, TabBar with springs and 44px targets).
+- Broken: nothing known. `npm audit` shows 3 moderate notices in Expo's build tools (minimatch); the suggested fix downgrades Expo, so leave it.
+- Verify: `cd mobile && npm install && npm test && npm run typecheck && npm run export:web`. The old app still tests with `npm test` at the root.
 
 ## 2026-12-14 Claude Code, branch setup/multi-agent
 - Done: shared setup so Claude Code, Codex and Gemini can each continue this app: AGENTS.md (rules for all three), CLAUDE.md and GEMINI.md pointers, this lock line, docs/HOW-IT-WORKS.md, docs/DECISIONS.md, docs/briefs/, wider .gitignore and .env.example (names only). The old CLAUDE.md app notes now live in AGENTS.md Part 1, unchanged.
