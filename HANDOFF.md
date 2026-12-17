@@ -1,8 +1,13 @@
-STATUS: FREE
+Whose turn it is: run the turn command in AGENTS.md with `status`.
 
 # HANDOFF (newest entry on top)
 
-Each entry: date, tool, branch, what got done, what is half-done, exact next step, anything broken, commands to verify. The first line is the lock (see AGENTS.md, Session protocol).
+Each entry: date, tool, branch, what got done, what is half-done, exact next step, anything broken, commands to verify.
+
+## 2026-12-16 Claude Code, branch claude/expo-rebuild: one folder, one branch, take turns
+- Done: Nate wants Claude Code, Codex and Antigravity to take turns in this folder, like Sunrush. `AGENTS.md` now uses one shared turn command in place of the STATUS line and separate branches.
+- No app code changed. Older notes below may still mention the STATUS line. Ignore that part.
+- Exact next step: the same as in the entry below.
 
 ## 2026-12-16 Claude Code, branch claude/expo-rebuild (Expo rebuild, Phase 1 of 5)
 - Done: Expo SDK 58 app in `mobile/` (TypeScript, Expo Router, routes in `mobile/src/app/`). Design tokens in `mobile/src/theme/tokens.ts` (Graphite colors; `dim` raised to #87837C to pass contrast). The app's rules moved to pure TypeScript in `mobile/src/lib/routine.ts` (cleanRoutine, migrateDone, schedule, skipWhy, build, dayScore, streak, clashes, addToOrder, starterProducts, daysLeft). Storage layer `storage.web.ts` (same `skinv2_*` localStorage keys) and `storage.ts` (AsyncStorage on phones). Placeholder home screen only. Web export uses `experiments.baseUrl: /SKINCARE` and `web.output: static`.
